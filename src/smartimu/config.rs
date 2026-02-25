@@ -1,13 +1,18 @@
 use crate::smartimu::types::SystemError;
 
 /// System configuration (mirrors `struct system_config` in C).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 #[repr(C)]
 pub struct SystemConfig {
-    // Motion detection
-    pub deep_sleep_threshold: u8,
-    pub active_threshold: u8,
+    // Motion detection (normalized thresholds: total_accel_lsb / 8192)
+    pub deep_sleep_threshold: f32,
+    pub active_threshold: f32,
     pub motion_duration: u8,
+
+    // Pre-computed squared thresholds (in LSB² domain)
+    // Avoids expensive sqrt calculation: compare mag² >= threshold²
+    pub deep_sleep_threshold_sq_lsb: i64,
+    pub active_threshold_sq_lsb: i64,
 
     // Timing
     pub active_timeout_ms: u32,
@@ -26,9 +31,23 @@ pub struct SystemConfig {
     pub checksum: u32,
 }
 
-pub const DEFAULT_DEEP_SLEEP_THRESHOLD: u8 = 30;
-pub const DEFAULT_ACTIVE_THRESHOLD: u8 = 10;
+// Normalized abstract thresholds (total_acceleration_lsb / 8192)
+pub const DEFAULT_DEEP_SLEEP_THRESHOLD: f32 = 3.0;   // Deep sleep wakeup threshold (in g)
+pub const DEFAULT_ACTIVE_THRESHOLD: f32 = 1.1;       // Active state motion detection (in g)
 pub const DEFAULT_MOTION_DURATION: u8 = 15;
+
+// Constants for threshold calculation
+// ±4G range: 8192 LSB = 1g
+const ACCEL_LSB_PER_G: i64 = 8192;
+
+// Pre-computed squared thresholds for fast integer comparison
+// Formula: (threshold_g × 8192)²
+// 3.0g → (3.0 × 8192)² = 603979776
+// 1.1g → (1.1 × 8192)² = 81272217
+const THRESHOLD_SQ_3_0G: i64 = (3.0_f32 * ACCEL_LSB_PER_G as f32) as i64
+    * (3.0_f32 * ACCEL_LSB_PER_G as f32) as i64;
+const THRESHOLD_SQ_1_1G: i64 = (1.1_f32 * ACCEL_LSB_PER_G as f32) as i64
+    * (1.1_f32 * ACCEL_LSB_PER_G as f32) as i64;
 
 pub const DEFAULT_ACTIVE_TIMEOUT_MS: u32 = 12_000;
 pub const DEFAULT_RECONNECT_WINDOW_MS: u32 = 5_000;
@@ -42,6 +61,9 @@ impl SystemConfig {
             deep_sleep_threshold: DEFAULT_DEEP_SLEEP_THRESHOLD,
             active_threshold: DEFAULT_ACTIVE_THRESHOLD,
             motion_duration: DEFAULT_MOTION_DURATION,
+            // Pre-computed squared thresholds (avoid runtime sqrt calculation)
+            deep_sleep_threshold_sq_lsb: THRESHOLD_SQ_3_0G,  // 603979776
+            active_threshold_sq_lsb: THRESHOLD_SQ_1_1G,       // 81272217
             active_timeout_ms: DEFAULT_ACTIVE_TIMEOUT_MS,
             reconnect_window_ms: DEFAULT_RECONNECT_WINDOW_MS,
             advertising_intervals_ms: DEFAULT_ADV_INTERVALS_MS,
@@ -86,10 +108,10 @@ impl SystemConfig {
             return Err(SystemError::ConfigInvalid);
         }
 
-        if self.deep_sleep_threshold == 0 {
+        if self.deep_sleep_threshold <= 0.0 || self.deep_sleep_threshold > 10.0 {
             return Err(SystemError::ConfigInvalid);
         }
-        if self.active_threshold == 0 {
+        if self.active_threshold <= 0.0 || self.active_threshold > 10.0 {
             return Err(SystemError::ConfigInvalid);
         }
         if self.motion_duration == 0 {

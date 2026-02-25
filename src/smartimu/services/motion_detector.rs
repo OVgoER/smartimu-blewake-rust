@@ -43,9 +43,23 @@ impl<M: MotionSensor> MotionDetector<M> {
         self.sensor.read_accel()
     }
 
-    /// Normalize magnitude LSB to the abstract unit used in the C code.
-    pub fn normalize_magnitude_lsb(mag_lsb: f32) -> f32 {
-        mag_lsb / 800.0
+    /// Calculate magnitude squared (x² + y² + z²) using integer arithmetic.
+    /// This avoids expensive sqrt calculation - compare mag² >= threshold² instead.
+    pub fn calculate_magnitude_squared(accel: [i16; 3]) -> i64 {
+        let x = accel[0] as i64;
+        let y = accel[1] as i64;
+        let z = accel[2] as i64;
+        x * x + y * y + z * z
+    }
+
+    /// Fast motion detection using integer comparison (no sqrt).
+    /// threshold_sq_lsb: pre-computed squared threshold (e.g., 603979776 for 3.0g)
+    /// Returns: (detected, accel_data)
+    pub fn check_motion_threshold_fast(&mut self, threshold_sq_lsb: i64) -> Result<(bool, [i16; 3]), SystemError> {
+        let accel = self.read_accel()?;
+        let mag_sq = Self::calculate_magnitude_squared(accel);
+        let detected = mag_sq >= threshold_sq_lsb;
+        Ok((detected, accel))
     }
 
     pub fn into_inner(self) -> M {

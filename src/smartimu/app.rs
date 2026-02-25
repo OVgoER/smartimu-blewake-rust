@@ -28,6 +28,7 @@ where
 
     boot_count: u32,
     motion_count: u32,
+    last_ble_connected: bool,
 }
 
 impl<CS, L, M, P, B> SmartImuApp<CS, L, M, P, B>
@@ -56,6 +57,7 @@ where
             ble: BleManager::new(ble),
             boot_count: 0,
             motion_count: 0,
+            last_ble_connected: false,
         }
     }
 
@@ -68,30 +70,91 @@ where
 
         // Apply initial state-side effects.
         let state = self.state_machine.state();
-        self.motion.set_threshold(state)?;
+
+        self.motion.set_threshold(state)?;  // Configure hardware threshold
+
         self.led.on_state_changed(state, now)?;
+
         self.led.show_init_success(now)?;
 
         Ok(())
     }
 
-    /// Handle motion interrupt or polled motion status.
+    /// Handle motion detection using hardware interrupt + software verification.
+    /// Stage 1: Hardware checks for any axis exceeding threshold (via DHPF-filtered comparison)
+    /// Stage 2: Software verifies total acceleration magnitude using fast integer comparison
     pub fn handle_motion(&mut self, now: Instant) -> Result<(), SystemError> {
-        if self.motion.is_motion_detected()? {
-            self.motion_count = self.motion_count.wrapping_add(1);
-            self.motion.clear_interrupt()?;
+        // Stage 1: Check hardware interrupt flag (very fast, 1 byte I2C read)
+        let hw_interrupt = self.motion.is_motion_detected()?;
+        if !hw_interrupt {
+            return Ok(());  // No hardware interrupt, return immediately (ultra low power)
+        }
 
-            let _ = self
+        // Hardware interrupt triggered - clear it and verify with software
+        self.motion.clear_interrupt()?;
+
+        let current_state = self.state_machine.state();
+        let config = self.state_machine.config();
+
+        // Select pre-computed squared threshold (integer, no runtime calculation needed)
+        let threshold_sq = match current_state {
+            SystemState::DeepSleep => config.deep_sleep_threshold_sq_lsb,
+            SystemState::Active | SystemState::Connected => config.active_threshold_sq_lsb,
+            SystemState::Error => return Ok(()),
+        };
+
+        // Stage 2: Fast integer comparison (no sqrt)
+        let (verified, accel) = self.motion.check_motion_threshold_fast(threshold_sq)?;
+
+        if verified {
+            self.motion_count = self.motion_count.wrapping_add(1);
+
+            // Calculate actual magnitude only for logging (after verification)
+            let x = accel[0] as f32;
+            let y = accel[1] as f32;
+            let z = accel[2] as f32;
+            let magnitude = libm::sqrtf(x * x + y * y + z * z);
+            let normalized = magnitude / 8192.0;
+
+            // Process state machine event
+            let transition_result = self
                 .state_machine
                 .process_event(StateEvent::MotionDetected, now)?;
 
+            // Only serial output on verified motion: xyz, total accel, current state, and transition cause.
+            if let Some(result) = transition_result {
+                esp_println::println!(
+                    "MOTION: accel_lsb=({},{},{}) total={:.3}g state={:?}->{:?} cause={:?}",
+                    accel[0],
+                    accel[1],
+                    accel[2],
+                    normalized,
+                    result.from,
+                    result.to,
+                    StateEvent::MotionDetected
+                );
+            } else {
+                esp_println::println!(
+                    "MOTION: accel_lsb=({},{},{}) total={:.3}g state={:?} cause={:?} (no transition)",
+                    accel[0],
+                    accel[1],
+                    accel[2],
+                    normalized,
+                    current_state,
+                    StateEvent::MotionDetected
+                );
+            }
+
             self.led.show_motion_detected(now)?;
+        } else {
+            // Hardware false trigger: intentionally no serial output.
+            let _ = threshold_sq;
         }
         Ok(())
     }
 
     /// Periodic app poll; call from an async loop.
-    pub fn poll(&mut self, now: Instant) -> Result<(), SystemError> {
+    pub async fn poll(&mut self, now: Instant) -> Result<(), SystemError> {
         // Drive LED patterns.
         self.led.poll(now);
 
@@ -103,29 +166,67 @@ where
         // BLE scheduling based on current state.
         let state = self.state_machine.state();
         let cfg = self.state_machine.config();
-        self.ble.poll(state, cfg, now)?;
+        self.ble.poll(state, cfg, now).await?;
+
+        // Feed BLE connection edges into the state machine so `Connected` is reachable.
+        let connected = self.ble.is_connected().await?;
+        if connected != self.last_ble_connected {
+            self.last_ble_connected = connected;
+            let event = if connected {
+                StateEvent::BleConnected
+            } else {
+                StateEvent::BleDisconnected
+            };
+            let _ = self.state_machine.process_event(event, now)?;
+        }
 
         Ok(())
     }
 
     /// Apply state-entry actions that have hardware meaning.
     pub fn apply_state_actions(&mut self, now: Instant) -> Result<(), SystemError> {
-        // This function is intentionally conservative; you can expand it as you migrate more behavior.
-        match self.state_machine.state() {
+        // Configure hardware threshold based on new state
+        let state = self.state_machine.state();
+        self.motion.set_threshold(state)?;
+
+        match state {
             SystemState::DeepSleep => {
                 self.led.show_deep_sleep_state()?;
-                // In C: stop BLE, then enter deep sleep.
-                // Here: we only stop BLE; deep sleep can be enabled when real PowerControl exists.
-                self.ble.stop_all()?;
+                let _ = now;
             }
             SystemState::Active => {
-                self.motion.set_threshold(SystemState::Active)?;
                 self.led.on_state_changed(SystemState::Active, now)?;
             }
             SystemState::Connected => {
-                self.motion.set_threshold(SystemState::Connected)?;
                 self.led.on_state_changed(SystemState::Connected, now)?;
-                self.ble.stop_all()?;
+                let _ = now;
+            }
+            SystemState::Error => {
+                self.led.on_state_changed(SystemState::Error, now)?;
+            }
+        }
+        Ok(())
+    }   
+
+    /// Async variant that can stop advertising on state changes.
+    pub async fn apply_state_actions_async(&mut self, now: Instant) -> Result<(), SystemError> {
+        // Configure hardware threshold based on new state
+        let state = self.state_machine.state();
+        self.motion.set_threshold(state)?;
+
+        match state {
+            SystemState::DeepSleep => {
+                self.led.show_deep_sleep_state()?;
+                self.ble.stop_all().await?;
+                // NOTE: Deep sleep disabled for debugging
+                // let _ = self.power.enter_deep_sleep()?;
+            }
+            SystemState::Active => {
+                self.led.on_state_changed(SystemState::Active, now)?;
+            }
+            SystemState::Connected => {
+                self.led.on_state_changed(SystemState::Connected, now)?;
+                self.ble.stop_all().await?;
             }
             SystemState::Error => {
                 self.led.on_state_changed(SystemState::Error, now)?;
@@ -144,16 +245,13 @@ where
             TransitionAction::StartBleAdvertising => {
                 // BLE manager will start advertising on next poll.
                 self.led.on_state_changed(SystemState::Active, now)?;
-                self.motion.set_threshold(SystemState::Active)?;
             }
             TransitionAction::StopAdvertising => {
-                self.ble.stop_all()?;
+                let _ = now;
             }
             TransitionAction::EnterDeepSleep => {
-                self.ble.stop_all()?;
                 self.led.show_deep_sleep_state()?;
-                // When you are ready, replace this with:
-                // let _never = self.power.enter_deep_sleep()?;
+                let _ = now;
             }
             TransitionAction::StartFastReconnect => {
                 // Not implemented yet in the migrated Rust.
@@ -161,6 +259,29 @@ where
             TransitionAction::ResetActiveTimer | TransitionAction::None => {}
         }
 
+        Ok(())
+    }
+
+    pub async fn handle_transition_action_async(
+        &mut self,
+        action: TransitionAction,
+        now: Instant,
+    ) -> Result<(), SystemError> {
+        match action {
+            TransitionAction::StartBleAdvertising => {
+                self.led.on_state_changed(SystemState::Active, now)?;
+                self.motion.set_threshold(SystemState::Active)?;
+            }
+            TransitionAction::StopAdvertising => {
+                self.ble.stop_all().await?;
+            }
+            TransitionAction::EnterDeepSleep => {
+                self.ble.stop_all().await?;
+                self.led.show_deep_sleep_state()?;
+            }
+            TransitionAction::StartFastReconnect => {}
+            TransitionAction::ResetActiveTimer | TransitionAction::None => {}
+        }
         Ok(())
     }
 }
