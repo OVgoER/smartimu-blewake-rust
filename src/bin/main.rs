@@ -21,12 +21,25 @@ use esp_hal::timer::timg::TimerGroup;
 use esp_radio::ble::controller::BleConnector;
 use trouble_host::prelude::*;
 
-use smartimu_blewake::smartimu::drivers::esp32c6::{Esp32c6LedIo, Esp32c6PowerControl, Mpu6050};
-use smartimu_blewake::smartimu::drivers::trouble_ble::TroubleBleRunner;
-use smartimu_blewake::smartimu::managers::config_manager::InMemoryConfigStore;
+use static_cell::StaticCell;
+
+use smartimu_blewake::smartimu::osal::message_bus::MessageBus;
+
+use smartimu_blewake::smartimu::driver::esp32c6_led::Esp32c6LedIo;
+use smartimu_blewake::smartimu::driver::esp32c6_imu::Mpu6050;
+use smartimu_blewake::smartimu::driver::esp32c6_power::Esp32c6PowerControl;
+use smartimu_blewake::smartimu::driver::esp32c6_flash::Esp32c6Flash;
+use smartimu_blewake::smartimu::driver::trouble_ble::{BleSharedResources, TroubleBleRunner};
+use smartimu_blewake::smartimu::service::config_manager::NvsConfigStore;
 use smartimu_blewake::smartimu::SmartImuApp;
 
 extern crate alloc;
+
+/// BLE shared resources (allocated once, lives for the duration of the program).
+static BLE_RESOURCES: StaticCell<BleSharedResources> = StaticCell::new();
+
+/// System message bus (allocated once, lives for the duration of the program).
+static MESSAGE_BUS: StaticCell<MessageBus> = StaticCell::new();
 
 const CONNECTIONS_MAX: usize = 1;
 const L2CAP_CHANNELS_MAX: usize = 1;
@@ -74,6 +87,7 @@ async fn main(spawner: Spawner) -> ! {
     let i2c0 = peripherals.I2C0;
     let gpio2 = peripherals.GPIO2;
     let lpwr = peripherals.LPWR;
+    let flash_peripheral = peripherals.FLASH;
     let gpio6 = peripherals.GPIO6;
     let gpio7 = peripherals.GPIO7;
     // Custom wiring
@@ -107,7 +121,8 @@ async fn main(spawner: Spawner) -> ! {
     } = stack.build();
     log::info!("BLE stack built");
 
-    let (ble_runner, ble_control) = TroubleBleRunner::new(peripheral, "ESP32C6_IMU");
+    let ble_res = BLE_RESOURCES.init(BleSharedResources::new());
+    let (ble_runner, ble_control) = TroubleBleRunner::new(peripheral, "ESP32C6_IMU", ble_res);
     log::info!("BLE peripheral '{}' created", "ESP32C6_IMU");
 
     // NOTE: We currently keep everything in a single `main` future by joining
@@ -136,13 +151,18 @@ async fn main(spawner: Spawner) -> ! {
         .expect("CRITICAL: MPU6050 initialization failed! Check I2C wiring (SDA=GPIO6, SCL=GPIO7).");
     log::info!("MPU6050 initialized successfully");
 
-    let config_store = InMemoryConfigStore::new();
+    let bus = MESSAGE_BUS.init(MessageBus::new());
+
+    let flash = Esp32c6Flash::new(flash_peripheral);
+    // Use last 8KB of flash (2 × 4KB sectors) for config persistence
+    let config_store = NvsConfigStore::new(flash, 0x3F_0000, 4096);
     let mut app = SmartImuApp::new(
         config_store,
         led_io,
         motion_sensor,
         Esp32c6PowerControl::new(rtc, gpio2),
         ble_control,
+        bus,
     );
 
     let init_now = Instant::now();
@@ -151,46 +171,8 @@ async fn main(spawner: Spawner) -> ! {
         .expect("CRITICAL: SmartImuApp initialization failed!");
     log::info!("SmartIMU application initialized, entering main loop");
 
-    let mut loop_count = 0u32;
-    let mut last_state = app.state_machine.state();
-
-    let app_loop = async {
-        loop {
-            let now = Instant::now();
-
-            // In the C implementation, motion is interrupt-driven; here we poll INT_STATUS.
-            // Motion errors are tolerated (may be transient I2C issues).
-            let _ = app.handle_motion(now);
-
-            // Core logic failures should panic.
-            app.poll(now).await
-                .expect("FATAL: App poll failed!");
-
-            // Only apply state actions if state changed
-            let current_state = app.state_machine.state();
-            if current_state != last_state {
-                log::info!("State changed: {:?} -> {:?}", last_state, current_state);
-                app.apply_state_actions_async(now).await
-                    .expect("FATAL: State action failed!");
-                last_state = current_state;
-            }
-
-            loop_count = loop_count.wrapping_add(1);
-
-            // Log periodically to show the system is alive
-            if loop_count % 100 == 0 {
-                log::debug!("Loop count: {}, state: {:?}", loop_count, current_state);
-            }
-
-            Timer::after(Duration::from_millis(50)).await;
-        }
-
-        #[allow(unreachable_code)]
-        ()
-    };
-
     // Run the BLE host runner, BLE peripheral accept loop, and the SmartIMU app concurrently.
-    let _ = join3(runner.run(), ble_runner.run(), app_loop).await;
+    let _ = join3(runner.run(), ble_runner.run(), app.run()).await;
 
     loop {
         Timer::after(Duration::from_secs(1)).await;

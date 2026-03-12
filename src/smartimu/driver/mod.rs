@@ -54,5 +54,8 @@ pub trait BleControl {
     ) -> impl Future<Output = Result<(), SystemError>> + 'a;
 }
 
-pub mod esp32c6;
+pub mod esp32c6_flash;
+pub mod esp32c6_led;
+pub mod esp32c6_imu;
+pub mod esp32c6_power;
 pub mod trouble_ble;

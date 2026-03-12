@@ -1,4 +1,4 @@
-use embassy_time::{Duration, Instant};
+use crate::smartimu::osal::{Duration, Instant};
 
 use crate::smartimu::config::SystemConfig;
 use crate::smartimu::types::{StateEvent, SystemError, SystemState};

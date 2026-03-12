@@ -1,6 +1,6 @@
-use embassy_time::{Duration, Instant};
+use crate::smartimu::osal::{Duration, Instant};
 
-use crate::smartimu::drivers::LedIo;
+use crate::smartimu::driver::LedIo;
 use crate::smartimu::types::{SystemError, SystemState};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -5,18 +5,17 @@ use embassy_sync::channel::Channel;
 use embassy_time::Duration;
 
 use bt_hci::controller::ControllerCmdSync;
-use static_cell::StaticCell;
 use trouble_host::prelude::*;
 
-use crate::smartimu::drivers::BleControl;
+use crate::smartimu::driver::BleControl;
 use crate::smartimu::types::{ImuDataPacket, SystemError, SystemState, SystemStatus};
 
-const CMD_QUEUE_LEN: usize = 8;
+pub const CMD_QUEUE_LEN: usize = 8;
 
 const IMU_CHAR_LEN: usize = 14;
 const STATUS_CHAR_LEN: usize = 20;
 
-enum BleCommand {
+pub(crate) enum BleCommand {
     StartAdvertising { interval_ms: u32 },
     StopAdvertising,
     SendImuData { data: [u8; IMU_CHAR_LEN] },
@@ -56,9 +55,23 @@ fn encode_status(status: &SystemStatus) -> [u8; STATUS_CHAR_LEN] {
     out
 }
 
-static BLE_CMD_CH: StaticCell<Channel<CriticalSectionRawMutex, BleCommand, CMD_QUEUE_LEN>> =
-    StaticCell::new();
-static BLE_CONNECTED: AtomicBool = AtomicBool::new(false);
+/// Shared resources between BLE runner and control handle.
+///
+/// Allocated as `static` in `main.rs` (platform layer) and passed by reference
+/// to both `TroubleBleRunner` and `TroubleBleControl` via dependency injection.
+pub struct BleSharedResources {
+    pub(crate) cmd_channel: Channel<CriticalSectionRawMutex, BleCommand, CMD_QUEUE_LEN>,
+    pub(crate) connected: AtomicBool,
+}
+
+impl BleSharedResources {
+    pub const fn new() -> Self {
+        Self {
+            cmd_channel: Channel::new(),
+            connected: AtomicBool::new(false),
+        }
+    }
+}
 
 /// A lightweight control handle implementing `BleControl`.
 ///
@@ -148,14 +161,16 @@ pub struct TroubleBleRunner<'a, C: Controller> {
 impl<'a, C: Controller> TroubleBleRunner<'a, C> {
     /// Create a runner + a control handle.
     ///
+    /// `resources` must be a `&'static BleSharedResources` allocated in `main.rs`.
     /// This is designed to be called from `main`, and the returned runner must be
     /// `.run().await` concurrently with `runner.run()` from trouble-host.
     pub fn new(
         peripheral: Peripheral<'a, C, DefaultPacketPool>,
         name: &'a str,
+        resources: &'static BleSharedResources,
     ) -> (Self, TroubleBleControl) {
-        let cmd = BLE_CMD_CH.init(Channel::new());
-        let connected = &BLE_CONNECTED;
+        let cmd = &resources.cmd_channel;
+        let connected = &resources.connected;
 
         // Advertising payloads.
         let mut adv_data = [0u8; 31];

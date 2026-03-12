@@ -1,10 +1,4 @@
-use core::cmp::min;
-
-use esp_hal::gpio::{Level, Output};
-use esp_hal::rtc_cntl::sleep::{Ext1WakeupSource, WakeupLevel};
-use esp_hal::rtc_cntl::Rtc;
-
-use crate::smartimu::drivers::{LedIo, MotionSensor, PowerControl};
+use crate::smartimu::driver::MotionSensor;
 use crate::smartimu::types::{SystemError, SystemState};
 
 // ===== Board-level pin mapping (mirrors `system_types.h`) =====
@@ -27,50 +21,21 @@ const REG_MOT_DETECT_CTRL: u8 = 0x69;
 const DEVICE_ID_EXPECTED: u8 = 0x68;
 
 // Values
-const ACCEL_CONFIG_4G_DHPF_5HZ: u8 = 0x09;  // ±4G range + 5Hz DHPF
+const ACCEL_CONFIG_4G_DHPF_5HZ: u8 = 0x09;  // +/-4G range + 5Hz DHPF
 const INT_PIN_CFG_LOW_LEVEL: u8 = 0x80;       // INT pin active-low
 const INT_ENABLE_MOTION: u8 = 0x40;           // Enable motion interrupt
 const MOT_DETECT_CTRL_XYZ: u8 = 0x15;         // Motion detection on X, Y, Z axes
 const PWR_MGMT_2_GYRO_OFF: u8 = 0x07;        // Disable gyro for power saving
 const PWR_MGMT_1_TEMP_OFF: u8 = 0x08;        // Disable temperature sensor
 
-// Hardware motion detection thresholds (unit: 32mg/LSB at ±4G range)
+// Hardware motion detection thresholds (unit: 32mg/LSB at +/-4G range)
 // DHPF filters out static gravity, so these compare acceleration CHANGES
-// Conservative thresholds to avoid missing events: target / √3
-// DeepSleep: 3.0g / √3 ≈ 1.73g → 54 LSB
-// Active: 1.1g / √3 ≈ 0.64g → 20 LSB
-const HW_DEEP_SLEEP_MOT_THR_LSB: u8 = 54;   // 1.73g ≈ 3.0g/√3
-const HW_ACTIVE_MOT_THR_LSB: u8 = 20;        // 0.64g ≈ 1.1g/√3
+// Conservative thresholds to avoid missing events: target / sqrt(3)
+// DeepSleep: 3.0g / sqrt(3) ~ 1.73g -> 54 LSB
+// Active: 1.1g / sqrt(3) ~ 0.64g -> 20 LSB
+const HW_DEEP_SLEEP_MOT_THR_LSB: u8 = 54;   // 1.73g ~ 3.0g/sqrt(3)
+const HW_ACTIVE_MOT_THR_LSB: u8 = 20;        // 0.64g ~ 1.1g/sqrt(3)
 const MOTION_DURATION_MS: u8 = 15;            // Motion must persist for 15ms
-
-/// ESP32-C6 LED IO backed by `esp-hal` GPIO outputs.
-///
-/// The pins are expected to be active-high.
-pub struct Esp32c6LedIo {
-    green: Output<'static>,
-    yellow: Output<'static>,
-    red: Output<'static>,
-}
-
-impl Esp32c6LedIo {
-    pub fn new(green: Output<'static>, yellow: Output<'static>, red: Output<'static>) -> Self {
-        Self { green, yellow, red }
-    }
-}
-
-impl LedIo for Esp32c6LedIo {
-    fn set_status_green(&mut self, on: bool) {
-        self.green.set_level(if on { Level::High } else { Level::Low });
-    }
-
-    fn set_ble_yellow(&mut self, on: bool) {
-        self.yellow.set_level(if on { Level::High } else { Level::Low });
-    }
-
-    fn set_error_red(&mut self, on: bool) {
-        self.red.set_level(if on { Level::High } else { Level::Low });
-    }
-}
 
 /// Minimal MPU6050 driver for motion threshold + interrupt status.
 ///
@@ -103,7 +68,7 @@ impl<I2C> Mpu6050<I2C> {
         // Wake device (skip explicit reset to avoid needing delays).
         self.write_u8(REG_PWR_MGMT_1, 0x00)?;
 
-        // Configure accel range to ±4g + DHPF 5Hz.
+        // Configure accel range to +/-4g + DHPF 5Hz.
         self.write_u8(REG_ACCEL_CONFIG, ACCEL_CONFIG_4G_DHPF_5HZ)?;
 
         // Disable gyro + temperature for power saving.
@@ -111,7 +76,7 @@ impl<I2C> Mpu6050<I2C> {
         self.write_u8(REG_PWR_MGMT_1, PWR_MGMT_1_TEMP_OFF)?;
 
         // Configure hardware motion detection
-        // Hardware threshold (conservative): target / √3 to avoid missing events
+        // Hardware threshold (conservative): target / sqrt(3) to avoid missing events
         self.write_u8(REG_MOT_THR, HW_DEEP_SLEEP_MOT_THR_LSB)?;  // 1.73g
         self.write_u8(REG_MOT_DUR, MOTION_DURATION_MS)?;           // 15ms
         self.write_u8(REG_INT_PIN_CFG, INT_PIN_CFG_LOW_LEVEL)?;   // Active-low
@@ -198,39 +163,4 @@ where
         let z = i16::from_be_bytes([raw[4], raw[5]]);
         Ok([x, y, z])
     }
-}
-
-/// ESP32-C6 power control.
-///
-/// Uses the `LPWR` RTC controller to enter deep sleep and configures EXT1
-/// wake on GPIO2 (active-low).
-pub struct Esp32c6PowerControl {
-    rtc: Rtc<'static>,
-    wake_pin: esp_hal::peripherals::GPIO2<'static>,
-}
-
-impl Esp32c6PowerControl {
-    pub fn new(rtc: Rtc<'static>, wake_pin: esp_hal::peripherals::GPIO2<'static>) -> Self {
-        Self { rtc, wake_pin }
-    }
-}
-
-impl PowerControl for Esp32c6PowerControl {
-    fn enter_deep_sleep(&mut self) -> Result<(), SystemError> {
-        // EXT1 wakeup: wake from deep sleep when GPIO2 is held LOW.
-        // (MPU6050 INT configured active-low / level).
-
-        let wakeup_pins: &mut [(&mut dyn esp_hal::gpio::RtcPinWithResistors, WakeupLevel)] =
-            &mut [(&mut self.wake_pin, WakeupLevel::Low)];
-        let ext1 = Ext1WakeupSource::new(wakeup_pins);
-
-        // This never returns.
-        self.rtc.sleep_deep(&[&ext1]);
-    }
-}
-
-/// Utility: clamp an advertising interval to BLE-friendly range (ms).
-pub fn clamp_adv_interval_ms(interval_ms: u32) -> u32 {
-    // typical BLE advertising interval constraints: 20ms..10.24s.
-    min(10_240, interval_ms.max(20))
 }

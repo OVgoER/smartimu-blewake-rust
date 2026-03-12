@@ -1,36 +1,32 @@
-set shell := ["sh", "-c"]
-
-target := "thumbv7m-none-eabi"
+bin := "smartimu-blewake"
 
 default:
     @just --list
 
 build:
-    cargo build --target {{target}}
+    cargo build --bin {{bin}}
+
+build-release:
+    cargo build --release --bin {{bin}}
 
 check:
-    cargo check --target {{target}}
+    cargo check --bin {{bin}}
 
-nm: build
-    rust-nm -C ./target/{{target}}/debug/deps/app-*.o | grep '[0-9a-f]* [^N] '
+run:
+    cargo run --bin {{bin}}
 
-nm-raw: build
-    rust-nm ./target/{{target}}/debug/deps/app-*.o
+run-release:
+    cargo run --release --bin {{bin}}
 
-qemu: build
-    /d/Applications/Scoop/apps/qemu/current/qemu-system-arm.exe \
-        -cpu cortex-m3 \
-        -machine lm3s6965evb \
-        -gdb tcp::3333 \
-        -S \
-        -nographic \
-        -kernel target/thumbv7m-none-eabi/debug/app
+flash: run
+
+flash-release: run-release
+
+clippy:
+    cargo clippy --bin {{bin}} -- -D warnings
+
+objdump:
+    cargo objdump --bin {{bin}} -- --disassemble --no-show-raw-insn
 
 clean:
     cargo clean
-
-objdump:
-    cargo objdump --bin app -- -d --no-show-raw-insn
-
-gdb:
-    arm-none-eabi-gdb -q target/thumbv7m-none-eabi/debug/app -ex "target remote :3333"

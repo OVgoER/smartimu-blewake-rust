@@ -1,4 +1,4 @@
-use crate::smartimu::drivers::PowerControl;
+use crate::smartimu::driver::PowerControl;
 use crate::smartimu::types::SystemError;
 
 /// Power manager migrated from `services/power_manager.c`.

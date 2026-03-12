@@ -88,6 +88,23 @@ impl ImuDataPacket {
     }
 }
 
+/// System message for the unified message bus (pub/sub).
+#[derive(Debug, Clone, Copy)]
+pub enum SystemMessage {
+    /// State machine state changed.
+    StateChanged { from: SystemState, to: SystemState },
+    /// Motion verified by software (passed magnitude threshold).
+    MotionVerified { accel: [i16; 3], magnitude_sq: i64 },
+    /// BLE connection state changed.
+    BleConnectionChanged { connected: bool },
+    /// Timeout event (from state machine timer).
+    Timeout,
+    /// Configuration parameters changed.
+    ConfigChanged,
+    /// System error occurred.
+    Error(SystemError),
+}
+
 /// System status snapshot (subset of `struct system_status`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SystemStatus {

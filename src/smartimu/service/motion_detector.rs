@@ -1,4 +1,4 @@
-use crate::smartimu::drivers::MotionSensor;
+use crate::smartimu::driver::MotionSensor;
 use crate::smartimu::types::{SystemError, SystemState};
 
 /// Motion detector service migrated from `services/motion_detector.c`.
@@ -43,8 +43,8 @@ impl<M: MotionSensor> MotionDetector<M> {
         self.sensor.read_accel()
     }
 
-    /// Calculate magnitude squared (x² + y² + z²) using integer arithmetic.
-    /// This avoids expensive sqrt calculation - compare mag² >= threshold² instead.
+    /// Calculate magnitude squared (x^2 + y^2 + z^2) using integer arithmetic.
+    /// This avoids expensive sqrt calculation - compare mag^2 >= threshold^2 instead.
     pub fn calculate_magnitude_squared(accel: [i16; 3]) -> i64 {
         let x = accel[0] as i64;
         let y = accel[1] as i64;

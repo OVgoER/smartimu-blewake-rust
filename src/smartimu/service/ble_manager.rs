@@ -1,7 +1,7 @@
-use embassy_time::{Duration, Instant};
+use crate::smartimu::osal::{Duration, Instant};
 
 use crate::smartimu::config::SystemConfig;
-use crate::smartimu::drivers::BleControl;
+use crate::smartimu::driver::BleControl;
 use crate::smartimu::types::{SystemError, SystemState};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

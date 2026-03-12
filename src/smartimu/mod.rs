@@ -6,10 +6,9 @@
 #![allow(dead_code)]
 
 pub mod config;
-pub mod drivers;
-pub mod managers;
-pub mod services;
-pub mod state_machine;
+pub mod driver;
+pub mod osal;
+pub mod service;
 pub mod types;
 
 pub mod app;
