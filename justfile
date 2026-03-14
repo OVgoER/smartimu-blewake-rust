@@ -1,32 +1,33 @@
+pkg := "fw-esp32c6"
 bin := "smartimu-blewake"
 
 default:
     @just --list
 
 build:
-    cargo build --bin {{bin}}
+    cargo build -p {{pkg}} --bin {{bin}}
 
 build-release:
-    cargo build --release --bin {{bin}}
+    cargo build -p {{pkg}} --release --bin {{bin}}
 
 check:
-    cargo check --bin {{bin}}
+    cargo check -p {{pkg}} --bin {{bin}}
 
 run:
-    cargo run --bin {{bin}}
+    cargo run -p {{pkg}} --bin {{bin}}
 
 run-release:
-    cargo run --release --bin {{bin}}
+    cargo run -p {{pkg}} --release --bin {{bin}}
 
 flash: run
 
 flash-release: run-release
 
 clippy:
-    cargo clippy --bin {{bin}} -- -D warnings
+    cargo clippy -p {{pkg}} --bin {{bin}} -- -D warnings
 
 objdump:
-    cargo objdump --bin {{bin}} -- --disassemble --no-show-raw-insn
+    cargo objdump -p {{pkg}} --bin {{bin}} -- --disassemble --no-show-raw-insn
 
 clean:
     cargo clean

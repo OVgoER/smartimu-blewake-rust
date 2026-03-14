@@ -1,0 +1,30 @@
+[package]
+name = "fw-esp32c6"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[[bin]]
+name = "smartimu-blewake"
+path = "src/main.rs"
+
+[dependencies]
+bt-hci.workspace = true
+embassy-executor.workspace = true
+embassy-futures.workspace = true
+embassy-time.workspace = true
+esp-alloc.workspace = true
+esp-backtrace.workspace = true
+esp-bootloader-esp-idf.workspace = true
+esp-hal.workspace = true
+esp-println.workspace = true
+esp-radio.workspace = true
+esp-rtos.workspace = true
+log.workspace = true
+static_cell.workspace = true
+trouble-host.workspace = true
+smartimu-infra-ble = { path = "../../crates/smartimu-infra-ble" }
+smartimu-infra-esp32c6 = { path = "../../crates/smartimu-infra-esp32c6" }
+smartimu-platform = { path = "../../crates/smartimu-platform" }
+smartimu-usecase = { path = "../../crates/smartimu-usecase" }
