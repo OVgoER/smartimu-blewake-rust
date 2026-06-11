@@ -1,0 +1,7 @@
+F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\deps\embassy_time_queue_utils-5293f66d8fb81cfd.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-queue-utils-0.3.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-queue-utils-0.3.0\src\queue_integrated.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-queue-utils-0.3.0\src\../README.md
+
+F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\deps\libembassy_time_queue_utils-5293f66d8fb81cfd.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-queue-utils-0.3.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-queue-utils-0.3.0\src\queue_integrated.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-queue-utils-0.3.0\src\../README.md
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-queue-utils-0.3.0\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-queue-utils-0.3.0\src\queue_integrated.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-queue-utils-0.3.0\src\../README.md:

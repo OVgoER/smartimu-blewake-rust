@@ -1,0 +1,22 @@
+[package]
+name = "smartimu-bsp-node-esp32"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+critical-section.workspace = true
+esp-hal.workspace = true
+smartimu-core = { path = "../smartimu-core" }
+smartimu-profile = { path = "../smartimu-profile" }
+
+[features]
+default = ["chip-esp32c6", "unstable-api"]
+chip-esp32c3 = ["esp-hal/esp32c3"]
+chip-esp32c6 = ["esp-hal/esp32c6"]
+
+# Enable esp-hal unstable API (RtcPin, RtcPinWithResistors traits for GPIO hold)
+unstable-api = ["esp-hal/unstable"]

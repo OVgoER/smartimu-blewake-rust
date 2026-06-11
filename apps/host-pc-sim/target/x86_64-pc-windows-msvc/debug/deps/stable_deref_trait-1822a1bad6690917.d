@@ -1,0 +1,5 @@
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\deps\stable_deref_trait-1822a1bad6690917.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\stable_deref_trait-1.2.1\src\lib.rs
+
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\deps\libstable_deref_trait-1822a1bad6690917.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\stable_deref_trait-1.2.1\src\lib.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\stable_deref_trait-1.2.1\src\lib.rs:

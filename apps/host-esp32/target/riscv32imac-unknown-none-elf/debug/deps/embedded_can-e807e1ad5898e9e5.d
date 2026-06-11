@@ -1,0 +1,8 @@
+F:\project\rust\smartimu-blewake\apps\host-esp32\target\riscv32imac-unknown-none-elf\debug\deps\embedded_can-e807e1ad5898e9e5.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\blocking.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\nb.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\id.rs
+
+F:\project\rust\smartimu-blewake\apps\host-esp32\target\riscv32imac-unknown-none-elf\debug\deps\libembedded_can-e807e1ad5898e9e5.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\blocking.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\nb.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\id.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\blocking.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\nb.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-can-0.4.1\src\id.rs:

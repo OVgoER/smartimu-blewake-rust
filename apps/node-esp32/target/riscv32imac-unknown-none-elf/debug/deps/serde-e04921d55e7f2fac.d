@@ -1,0 +1,12 @@
+F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\deps\serde-e04921d55e7f2fac.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\integer128.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\private\mod.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\private\de.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\private\ser.rs F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\build\serde-d752954b0fb5ca92\out/private.rs
+
+F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\deps\libserde-e04921d55e7f2fac.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\integer128.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\private\mod.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\private\de.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\private\ser.rs F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\build\serde-d752954b0fb5ca92\out/private.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\integer128.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\private\mod.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\private\de.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde-1.0.228\src\private\ser.rs:
+F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\build\serde-d752954b0fb5ca92\out/private.rs:
+
+# env-dep:OUT_DIR=F:\\project\\rust\\smartimu-blewake\\apps\\node-esp32\\target\\riscv32imac-unknown-none-elf\\debug\\build\\serde-d752954b0fb5ca92\\out

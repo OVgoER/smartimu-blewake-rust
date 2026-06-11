@@ -1,0 +1,20 @@
+name = "healthy-file"
+
+[node]
+state = "Reporting"
+error = "NoError"
+
+[battery]
+percent = 82
+voltage_mv = 3890
+critical = false
+
+[telemetry]
+roll = 0.0
+pitch = 8.0
+yaw = 0.0
+accel_magnitude = 100
+
+[actions]
+stale_after_telemetry = false
+disconnect_after_telemetry = false

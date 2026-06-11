@@ -1,0 +1,12 @@
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\deps\thiserror-32b96fb8e65c5143.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\aserror.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\display.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\var.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\private.rs F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\build\thiserror-1982f67253ee3fd9\out/private.rs
+
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\deps\libthiserror-32b96fb8e65c5143.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\aserror.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\display.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\var.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\private.rs F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\build\thiserror-1982f67253ee3fd9\out/private.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\aserror.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\display.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\var.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\thiserror-2.0.18\src\private.rs:
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\build\thiserror-1982f67253ee3fd9\out/private.rs:
+
+# env-dep:OUT_DIR=F:\\project\\rust\\smartimu-blewake\\apps\\host-pc-sim\\target\\x86_64-pc-windows-msvc\\debug\\build\\thiserror-1982f67253ee3fd9\\out

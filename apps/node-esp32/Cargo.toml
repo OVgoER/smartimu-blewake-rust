@@ -1,0 +1,98 @@
+[package]
+name = "node-esp32"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+build = "build.rs"
+
+[[bin]]
+name = "smartimu-node"
+path = "src/main.rs"
+
+[features]
+default = ["chip-esp32c6"]
+chip-esp32c3 = [
+  "smartimu-bsp-node-esp32/chip-esp32c3",
+  # esp32c3 chips: enable esp32c3 features and DISABLE esp32c6 to avoid
+  # duplicate macro errors in esp-metadata-generated
+  "esp-hal/esp32c3",
+  "esp-hal/log-04",
+  "esp-hal/unstable",
+  "esp-radio/esp32c3",
+  "esp-radio/log-04",
+  "esp-radio/ble",
+  "esp-radio/esp-alloc",
+  "esp-radio/unstable",
+  "esp-rtos/esp32c3",
+  "esp-rtos/esp-radio",
+  "esp-rtos/esp-alloc",
+  "esp-rtos/embassy",
+  "esp-rtos/log-04",
+  "esp-println/esp32c3",
+  "esp-println/log-04",
+  "esp-println/uart",
+  "esp-backtrace/esp32c3",
+  "esp-backtrace/panic-handler",
+  "esp-backtrace/println",
+  "esp-bootloader-esp-idf/esp32c3",
+  "esp-bootloader-esp-idf/log-04",
+]
+chip-esp32c6 = [
+  "smartimu-bsp-node-esp32/chip-esp32c6",
+  "esp-hal/esp32c6",
+  "esp-hal/log-04",
+  "esp-hal/unstable",
+  "esp-radio/esp32c6",
+  "esp-radio/log-04",
+  "esp-radio/ble",
+  "esp-radio/esp-alloc",
+  "esp-radio/unstable",
+  "esp-rtos/esp32c6",
+  "esp-rtos/esp-radio",
+  "esp-rtos/esp-alloc",
+  "esp-rtos/embassy",
+  "esp-rtos/log-04",
+  "esp-println/esp32c6",
+  "esp-println/log-04",
+  "esp-println/uart",
+  "esp-backtrace/esp32c6",
+  "esp-backtrace/panic-handler",
+  "esp-backtrace/println",
+  "esp-bootloader-esp-idf/esp32c6",
+  "esp-bootloader-esp-idf/log-04",
+]
+
+[dependencies]
+# Chip-specific ESP deps — each chip feature forwarded from [features] section above
+esp-hal = { version = "~1.0", default-features = false }
+esp-radio = { version = "0.17.0", default-features = false }
+esp-rtos = { version = "0.2.0", default-features = false }
+esp-println = { version = "0.16.1", default-features = false }
+esp-backtrace = { version = "0.18.1", default-features = false }
+esp-bootloader-esp-idf = { version = "0.4.0", default-features = false }
+
+# Shared deps
+bt-hci.workspace = true
+embassy-executor.workspace = true
+embassy-futures.workspace = true
+embassy-time.workspace = true
+embedded-hal.workspace = true
+esp-alloc.workspace = true
+log.workspace = true
+static_cell.workspace = true
+trouble-host.workspace = true
+smartimu-node = { path = "../../crates/smartimu-node" }
+smartimu-bsp-node-esp32 = { path = "../../crates/smartimu-bsp-node-esp32", default-features = false }
+smartimu-driver-mpu6050 = { path = "../../crates/smartimu-driver-mpu6050" }
+smartimu-motion = { path = "../../crates/smartimu-motion" }
+smartimu-link = { path = "../../crates/smartimu-link" }
+smartimu-link-ble = { path = "../../crates/smartimu-link-ble" }
+smartimu-profile = { path = "../../crates/smartimu-profile" }
+smartimu-core = { path = "../../crates/smartimu-core" }
+smartimu-pose = { path = "../../crates/smartimu-pose" }
+smartimu-protocol = { path = "../../crates/smartimu-protocol" }
+
+[build-dependencies]
+postcard = { version = "1.1.3", default-features = false, features = ["use-std"] }
+smartimu-profile.path = "../../crates/smartimu-profile"
+toml = "0.8"

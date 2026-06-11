@@ -1,0 +1,1 @@
+{"rustc":6817557220965521185,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[857979250431893282,"build_script_build",false,6038993594706563590]],"local":[{"RerunIfChanged":{"output":"riscv32imac-unknown-none-elf\\debug\\build\\typenum-64016ac3bb36408f\\output","paths":["tests"]}}],"rustflags":["-C","force-frame-pointers"],"config":0,"compile_kind":0}

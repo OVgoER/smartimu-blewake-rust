@@ -1,0 +1,9 @@
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\deps\critical_section-b6a0b5b1963b895b.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\mutex.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\../README.md
+
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\deps\libcritical_section-b6a0b5b1963b895b.rlib: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\mutex.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\../README.md
+
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\deps\libcritical_section-b6a0b5b1963b895b.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\mutex.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\../README.md
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\mutex.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\critical-section-1.2.0\src\../README.md:

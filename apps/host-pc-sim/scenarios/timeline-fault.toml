@@ -1,0 +1,52 @@
+name = "timeline-fault"
+
+[[steps]]
+kind = "host-pose"
+roll = 0.0
+pitch = 0.0
+yaw = 0.0
+
+[[steps]]
+kind = "hello"
+
+[[steps]]
+kind = "status"
+state = "Reporting"
+error = "NoError"
+
+[[steps]]
+kind = "battery"
+percent = 78
+voltage_mv = 3870
+critical = false
+
+[[steps]]
+kind = "telemetry"
+roll = 0.0
+pitch = 4.0
+yaw = 0.0
+accel_magnitude = 95
+
+[[steps]]
+kind = "telemetry"
+roll = 0.0
+pitch = 9.0
+yaw = 0.0
+accel_magnitude = 101
+
+[[steps]]
+kind = "wait"
+ms = 3500
+
+[[steps]]
+kind = "status"
+state = "Fault"
+error = "IllegalState"
+
+[[steps]]
+kind = "fault"
+code = 17
+message = "timeline injected fault"
+
+[[steps]]
+kind = "disconnect"

@@ -1,0 +1,7 @@
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\riscv32imac-unknown-none-elf\debug\deps\embassy_time_driver-e11485e5bb3320bd.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-driver-0.2.2\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-driver-0.2.2\src\tick.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-driver-0.2.2\src\../README.md
+
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\riscv32imac-unknown-none-elf\debug\deps\libembassy_time_driver-e11485e5bb3320bd.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-driver-0.2.2\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-driver-0.2.2\src\tick.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-driver-0.2.2\src\../README.md
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-driver-0.2.2\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-driver-0.2.2\src\tick.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embassy-time-driver-0.2.2\src\../README.md:

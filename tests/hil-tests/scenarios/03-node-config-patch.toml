@@ -1,0 +1,15 @@
+name = "node config patch applies immediately"
+description = "Send a node config patch over the live link and confirm persistence + runtime apply markers."
+
+[node]
+ordered = [
+  "HIL node.session_opened",
+  "HIL node.persist_profile revision=",
+  "HIL node.apply_profile revision=",
+  "HIL node.config_patch_applied sequence=",
+]
+
+[host]
+unordered = [
+  "HIL host.node_hello_received",
+]

@@ -1,0 +1,9 @@
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\deps\toml_write-9f1e92ace7d0726c.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\key.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\string.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\value.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\write.rs
+
+F:\project\rust\smartimu-blewake\apps\host-pc-sim\target\x86_64-pc-windows-msvc\debug\deps\libtoml_write-9f1e92ace7d0726c.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\key.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\string.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\value.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\write.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\key.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\string.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\value.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\toml_write-0.1.2\src\write.rs:

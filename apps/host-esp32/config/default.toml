@@ -1,0 +1,47 @@
+# Host ESP32 Default Configuration
+# This file defines the default profile for host controller devices.
+
+version = 1
+revision = 0
+
+[power]
+standby_timeout_s = 600
+motion_wake_enabled = false
+button_power_enabled = true
+power_on_delay_ms = 100
+
+[motion]
+sample_rate_hz = 100
+orientation_enabled = true
+filter_enabled = true
+filter_cutoff_hz = 10.0
+
+[link]
+scan_interval_ms = 100
+scan_window_ms = 50
+connection_interval_ms = 50
+connection_timeout_ms = 30000
+node_stale_timeout_ms = 3000
+
+[pose]
+relative_pose_enabled = true
+filter_alpha = 0.98
+install_offset_pitch = 0
+install_offset_roll = 0
+install_offset_yaw = 0
+
+[servo]
+min_angle = -90
+max_angle = 90
+center_angle = 0
+smooth_enabled = true
+smooth_tau_ms = 100
+hold_on_loss = true
+hold_timeout_ms = 2000
+
+[control]
+control_enabled = true
+invert_pitch = false
+invert_roll = false
+sensitivity = 1.0
+failsafe_mode = "ReturnCenter"

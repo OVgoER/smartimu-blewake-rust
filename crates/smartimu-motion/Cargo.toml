@@ -1,0 +1,11 @@
+[package]
+name = "smartimu-motion"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+smartimu-core = { path = "../smartimu-core" }

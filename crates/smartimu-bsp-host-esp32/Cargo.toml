@@ -1,0 +1,22 @@
+[package]
+name = "smartimu-bsp-host-esp32"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = ["chip-esp32c6"]
+chip-esp32c3 = ["esp-hal/esp32c3"]
+chip-esp32c6 = ["esp-hal/esp32c6"]
+
+[dependencies]
+critical-section.workspace = true
+embedded-hal.workspace = true
+esp-hal.workspace = true
+smartimu-core = { path = "../smartimu-core" }
+smartimu-driver-mpu6050 = { path = "../smartimu-driver-mpu6050" }
+smartimu-profile = { path = "../smartimu-profile" }
+smartimu-servo = { path = "../smartimu-servo" }

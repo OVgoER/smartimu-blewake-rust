@@ -1,0 +1,6 @@
+F:\project\rust\smartimu-blewake\apps\host-esp32\target\debug\build\esp32c6-c5592ae6f7dcc486\build_script_build-c5592ae6f7dcc486.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp32c6-0.22.0\build.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp32c6-0.22.0\device.x
+
+F:\project\rust\smartimu-blewake\apps\host-esp32\target\debug\build\esp32c6-c5592ae6f7dcc486\build_script_build-c5592ae6f7dcc486.exe: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp32c6-0.22.0\build.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp32c6-0.22.0\device.x
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp32c6-0.22.0\build.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp32c6-0.22.0\device.x:

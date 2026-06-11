@@ -1,33 +1,34 @@
-pkg := "fw-esp32c6"
-bin := "smartimu-blewake"
+set shell := ["powershell.exe", "-NoProfile", "-Command"]
 
 default:
     @just --list
 
-build:
-    cargo build -p {{pkg}} --bin {{bin}}
+check-node:
+    cargo check --manifest-path apps/node-esp32/Cargo.toml --target riscv32imac-unknown-none-elf --no-default-features --features chip-esp32c6
 
-build-release:
-    cargo build -p {{pkg}} --release --bin {{bin}}
+check-node-c3:
+    cargo check --manifest-path apps/node-esp32/Cargo.toml --target riscv32imc-unknown-none-elf --no-default-features --features chip-esp32c3
 
-check:
-    cargo check -p {{pkg}} --bin {{bin}}
+check-host:
+    cargo check --manifest-path apps/host-esp32/Cargo.toml --target riscv32imac-unknown-none-elf --no-default-features --features chip-esp32c6
 
-run:
-    cargo run -p {{pkg}} --bin {{bin}}
+check-host-c3:
+    cargo check --manifest-path apps/host-esp32/Cargo.toml --target riscv32imc-unknown-none-elf --no-default-features --features chip-esp32c3
 
-run-release:
-    cargo run -p {{pkg}} --release --bin {{bin}}
+check-sim:
+    cargo check -p host-pc-sim --target x86_64-pc-windows-msvc
 
-flash: run
+test:
+    cargo test -p smartimu-profile -p smartimu-host -p smartimu-node -p smartimu-protocol --target x86_64-pc-windows-msvc
 
-flash-release: run-release
+test-hil:
+    cargo test -p hil-tests --target x86_64-pc-windows-msvc
 
-clippy:
-    cargo clippy -p {{pkg}} --bin {{bin}} -- -D warnings
+verify-hil scenario node_log host_log:
+    cargo run -p hil-tests --bin verify-hil --target x86_64-pc-windows-msvc -- "{{scenario}}" "{{node_log}}" "{{host_log}}"
 
-objdump:
-    cargo objdump -p {{pkg}} --bin {{bin}} -- --disassemble --no-show-raw-insn
+run-sim:
+    cargo run -p host-pc-sim --target x86_64-pc-windows-msvc
 
 clean:
     cargo clean

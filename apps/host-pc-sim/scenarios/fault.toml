@@ -1,0 +1,24 @@
+name = "fault-file"
+
+[node]
+state = "Fault"
+error = "IllegalState"
+
+[battery]
+percent = 26
+voltage_mv = 3650
+critical = false
+
+[telemetry]
+roll = 0.0
+pitch = 5.0
+yaw = 0.0
+accel_magnitude = 95
+
+[actions]
+stale_after_telemetry = false
+disconnect_after_telemetry = false
+
+[actions.fault_frame]
+code = 17
+message = "fault from scenario file"

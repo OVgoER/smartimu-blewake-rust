@@ -1,0 +1,8 @@
+F:\project\rust\smartimu-blewake\apps\host-esp32\target\riscv32imac-unknown-none-elf\debug\deps\futures_task-a6d5e594ff105416.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\spawn.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\future_obj.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\noop_waker.rs
+
+F:\project\rust\smartimu-blewake\apps\host-esp32\target\riscv32imac-unknown-none-elf\debug\deps\libfutures_task-a6d5e594ff105416.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\spawn.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\future_obj.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\noop_waker.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\spawn.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\future_obj.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\futures-task-0.3.32\src\noop_waker.rs:

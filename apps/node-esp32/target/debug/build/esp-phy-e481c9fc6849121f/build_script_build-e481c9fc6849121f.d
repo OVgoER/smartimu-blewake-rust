@@ -1,0 +1,5 @@
+F:\project\rust\smartimu-blewake\apps\node-esp32\target\debug\build\esp-phy-e481c9fc6849121f\build_script_build-e481c9fc6849121f.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-phy-0.1.1\build.rs
+
+F:\project\rust\smartimu-blewake\apps\node-esp32\target\debug\build\esp-phy-e481c9fc6849121f\build_script_build-e481c9fc6849121f.exe: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-phy-0.1.1\build.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-phy-0.1.1\build.rs:

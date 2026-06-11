@@ -1,0 +1,2 @@
+cargo:rustc-link-arg=-Tlinkall.x
+cargo:rerun-if-changed=config/default.toml
