@@ -1,0 +1,39 @@
+[package]
+name = "pose-esp32c6"
+edition = "2024"
+rust-version = "1.88"
+version = "0.1.0"
+
+[dependencies]
+esp32c6-common = { path = "../esp32c6-common" }
+embedded-hal = "1.0.0"
+esp-alloc = { version = "=0.9.0", features = ["esp32c6"] }
+esp-backtrace = { version = "=0.18.1", features = ["esp32c6", "panic-handler", "println"] }
+esp-bootloader-esp-idf = { version = "=0.5.0", features = ["esp32c6"] }
+esp-hal = { version = "=1.0.0", features = ["esp32c6", "unstable"] }
+esp-println = { version = "=0.16.1", default-features = false, features = ["esp32c6", "uart"] }
+esp-radio = { version = "=0.17.0", features = ["esp32c6", "esp-now", "esp-alloc", "unstable"] }
+esp-rtos = { version = "=0.2.0", features = ["esp32c6", "esp-radio", "esp-alloc"] }
+smartimu-core = { path = "../../crates/smartimu-core" }
+smartimu-link = { path = "../../crates/smartimu-link" }
+smartimu-link-espnow = { path = "../../crates/smartimu-link-espnow" }
+smartimu-pose-board = { path = "../../crates/smartimu-pose-board" }
+smartimu-state = { path = "../../crates/smartimu-state" }
+
+[[bin]]
+name = "pose-esp32c6"
+path = "src/main.rs"
+
+[[bin]]
+name = "led-selftest"
+path = "src/bin/led-selftest.rs"
+
+[[bin]]
+name = "gpio21-hold"
+path = "src/bin/gpio21-hold.rs"
+
+[features]
+default = ["esp-println/uart"]
+
+[profile.dev.package.esp-radio]
+opt-level = 3

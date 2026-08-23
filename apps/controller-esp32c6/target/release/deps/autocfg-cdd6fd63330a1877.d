@@ -1,0 +1,10 @@
+F:\project\rust\smartimu-blewake\apps\controller-esp32c6\target\release\deps\autocfg-cdd6fd63330a1877.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\error.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\rustc.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\version.rs
+
+F:\project\rust\smartimu-blewake\apps\controller-esp32c6\target\release\deps\libautocfg-cdd6fd63330a1877.rlib: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\error.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\rustc.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\version.rs
+
+F:\project\rust\smartimu-blewake\apps\controller-esp32c6\target\release\deps\libautocfg-cdd6fd63330a1877.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\error.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\rustc.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\version.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\error.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\rustc.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\autocfg-1.5.1\src\version.rs:

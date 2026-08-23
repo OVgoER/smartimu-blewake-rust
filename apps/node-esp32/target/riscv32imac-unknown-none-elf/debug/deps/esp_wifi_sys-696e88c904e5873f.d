@@ -1,8 +1,0 @@
-F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\deps\esp_wifi_sys-696e88c904e5873f.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\c_types.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\fmt.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\include\esp32c6.rs
-
-F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\deps\libesp_wifi_sys-696e88c904e5873f.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\c_types.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\fmt.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\include\esp32c6.rs
-
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\lib.rs:
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\c_types.rs:
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\fmt.rs:
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-wifi-sys-0.8.1\src\include\esp32c6.rs:

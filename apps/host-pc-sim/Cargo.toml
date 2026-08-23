@@ -1,28 +1,17 @@
 [package]
 name = "host-pc-sim"
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.88"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
 
 [[bin]]
-name = "smartimu-sim"
+name = "smartimu-dual-board-sim"
 path = "src/main.rs"
 
-[[bin]]
-name = "smartimu-ble-debug"
-path = "src/ble_debug.rs"
-
 [dependencies]
-btleplug = "0.11"
-futures = "0.3"
-serde = { version = "1.0", features = ["derive"] }
-smartimu-host = { path = "../../crates/smartimu-host" }
-smartimu-link = { path = "../../crates/smartimu-link" }
-smartimu-protocol = { path = "../../crates/smartimu-protocol" }
-smartimu-pose = { path = "../../crates/smartimu-pose" }
-smartimu-servo = { path = "../../crates/smartimu-servo" }
-smartimu-profile = { path = "../../crates/smartimu-profile" }
-smartimu-core = { path = "../../crates/smartimu-core" }
-tokio = { version = "1", features = ["io-std", "io-util", "macros", "rt-multi-thread", "signal", "sync", "time"] }
-toml = "0.8"
-uuid = "1"
+smartimu-core.workspace = true
+smartimu-controller-board.workspace = true
+smartimu-link.workspace = true
+smartimu-pose-board.workspace = true
+smartimu-protocol.workspace = true
+smartimu-state.workspace = true

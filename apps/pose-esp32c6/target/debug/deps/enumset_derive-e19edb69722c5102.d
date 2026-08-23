@@ -1,0 +1,8 @@
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\debug\deps\enumset_derive-e19edb69722c5102.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\const_eval.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\gen.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\plan.rs
+
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\debug\deps\enumset_derive-e19edb69722c5102.dll: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\const_eval.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\gen.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\plan.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\const_eval.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\gen.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\enumset_derive-0.15.0\src\plan.rs:

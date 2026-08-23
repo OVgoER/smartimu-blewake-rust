@@ -1,9 +1,0 @@
-F:\project\rust\smartimu-blewake\apps\node-esp32\target\debug\deps\esp_metadata_generated-8ab57dcaf0a0be19.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\_generated_esp32c3.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\_build_script_utils.rs
-
-F:\project\rust\smartimu-blewake\apps\node-esp32\target\debug\deps\libesp_metadata_generated-8ab57dcaf0a0be19.rlib: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\_generated_esp32c3.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\_build_script_utils.rs
-
-F:\project\rust\smartimu-blewake\apps\node-esp32\target\debug\deps\libesp_metadata_generated-8ab57dcaf0a0be19.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\_generated_esp32c3.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\_build_script_utils.rs
-
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\lib.rs:
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\_generated_esp32c3.rs:
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-metadata-generated-0.3.0\src\_build_script_utils.rs:

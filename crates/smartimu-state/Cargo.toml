@@ -1,0 +1,13 @@
+[package]
+name = "smartimu-state"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+heapless.workspace = true
+smartimu-core.workspace = true
+smartimu-protocol.workspace = true

@@ -1,0 +1,8 @@
+F:\project\rust\smartimu-blewake\apps\controller-esp32c6\target\riscv32imac-unknown-none-elf\debug\deps\rand_core-d83bdf74831b75d5.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\block.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\impls.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\le.rs
+
+F:\project\rust\smartimu-blewake\apps\controller-esp32c6\target\riscv32imac-unknown-none-elf\debug\deps\librand_core-d83bdf74831b75d5.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\block.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\impls.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\le.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\block.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\impls.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\rand_core-0.9.5\src\le.rs:

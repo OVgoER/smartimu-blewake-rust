@@ -1,958 +1,819 @@
-//! SmartIMU Host PC Simulator
-//!
-//! PC-based host simulator for development, debugging, and testing.
-//! Reuses the same protocol and host control logic as the ESP32 host firmware.
-
-use serde::Deserialize;
-use smartimu_core::{Capabilities, DeviceError, DeviceErrorCode, NodeState, PROTOCOL_VERSION};
-use smartimu_host::{HostActionExecutor, HostApp, NodeObservation};
-use smartimu_link::{HostLink, SimHostLink};
-use smartimu_pose::{OrientationEstimate, PoseRuntimeConfig, RelativePoseCalculator};
-use smartimu_profile::HostProfileSnapshot;
-use smartimu_protocol::{
-    LinkError, LinkMessage, NodeBattery, NodeHello, NodeStatus, NodeTelemetry,
-    decode_message_with_header, encode_message_with_header,
+use smartimu_controller_board::{
+    GatewayOutput, MaintenanceAction, MaintenanceCommand, MaintenanceConsole, MaintenanceContext,
+    MaintenanceOutput, MaintenanceVersion, PhoneCommand, PhoneGateway, PhoneGatewayContext,
+    default_controller_snapshot, format_reply,
 };
-use smartimu_servo::{ServoController, ServoRuntimeConfig};
-use std::time::Duration;
-
-fn pose_runtime_config(profile: &HostProfileSnapshot) -> PoseRuntimeConfig {
-    PoseRuntimeConfig::new(
-        profile.pose.relative_pose_enabled,
-        profile.pose.filter_alpha,
-        profile.pose.install_offset_pitch,
-        profile.pose.install_offset_roll,
-        profile.pose.install_offset_yaw,
-    )
-}
-
-fn servo_runtime_config(profile: &HostProfileSnapshot) -> ServoRuntimeConfig {
-    ServoRuntimeConfig::new(
-        profile.servo.min_angle,
-        profile.servo.max_angle,
-        profile.servo.center_angle,
-        profile.servo.smooth_enabled,
-        profile.servo.smooth_tau_ms,
-        profile.servo.hold_on_loss,
-        profile.servo.hold_timeout_ms,
-    )
-}
-
-#[derive(Debug, Clone)]
-struct LoadedScenario {
-    name: String,
-    steps: Vec<TimelineStep>,
-}
-
-#[derive(Debug, Clone)]
-struct TimelineStep {
-    at_ms: Option<u64>,
-    action: StepAction,
-}
-
-#[derive(Debug, Clone)]
-enum StepAction {
-    Hello,
-    Status {
-        state: NodeState,
-        error: DeviceErrorCode,
-    },
-    Battery {
-        percent: u8,
-        voltage_mv: u16,
-        critical: bool,
-    },
-    Telemetry {
-        orientation: OrientationEstimate,
-        accel_magnitude: u16,
-    },
-    FaultFrame {
-        code: u8,
-        message: String,
-    },
-    HostPose {
-        orientation: OrientationEstimate,
-    },
-    Wait {
-        ms: u64,
-    },
-    Stale,
-    Disconnect,
-}
-
-#[derive(Debug, Deserialize)]
-struct ScenarioFile {
-    name: Option<String>,
-    node: Option<ScenarioNode>,
-    battery: Option<ScenarioBattery>,
-    telemetry: Option<ScenarioTelemetry>,
-    actions: Option<ScenarioActions>,
-    steps: Option<Vec<ScenarioStepFile>>,
-}
-
-#[derive(Debug, Deserialize)]
-struct ScenarioNode {
-    state: String,
-    error: Option<String>,
-}
-
-#[derive(Debug, Deserialize)]
-struct ScenarioBattery {
-    percent: u8,
-    voltage_mv: u16,
-    critical: bool,
-}
-
-#[derive(Debug, Deserialize)]
-struct ScenarioTelemetry {
-    roll: f32,
-    pitch: f32,
-    yaw: f32,
-    accel_magnitude: u16,
-}
-
-#[derive(Debug, Deserialize, Default)]
-struct ScenarioActions {
-    fault_frame: Option<ScenarioFaultFrame>,
-    stale_after_telemetry: Option<bool>,
-    disconnect_after_telemetry: Option<bool>,
-}
-
-#[derive(Debug, Deserialize)]
-struct ScenarioFaultFrame {
-    code: u8,
-    message: String,
-}
-
-#[derive(Debug, Deserialize)]
-struct ScenarioStepFile {
-    kind: String,
-    at_ms: Option<u64>,
-    state: Option<String>,
-    error: Option<String>,
-    ms: Option<u64>,
-    percent: Option<u8>,
-    voltage_mv: Option<u16>,
-    critical: Option<bool>,
-    roll: Option<f32>,
-    pitch: Option<f32>,
-    yaw: Option<f32>,
-    accel_magnitude: Option<u16>,
-    code: Option<u8>,
-    message: Option<String>,
-}
-
-impl LoadedScenario {
-    fn from_args() -> Self {
-        match std::env::args().nth(1) {
-            Some(arg) if arg.ends_with(".toml") => Self::from_file(&arg),
-            Some(arg) => Self::built_in(&arg),
-            None => Self::built_in("healthy"),
-        }
-    }
-
-    fn built_in(name: &str) -> Self {
-        match name {
-            "stale" => Self {
-                name: "stale".into(),
-                steps: vec![
-                    step(
-                        None,
-                        StepAction::HostPose {
-                            orientation: OrientationEstimate::new(0.0, 0.0, 0.0),
-                        },
-                    ),
-                    step(Some(0), StepAction::Hello),
-                    step(
-                        Some(20),
-                        StepAction::Status {
-                            state: NodeState::Reporting,
-                            error: DeviceErrorCode::NoError,
-                        },
-                    ),
-                    step(
-                        Some(40),
-                        StepAction::Battery {
-                            percent: 84,
-                            voltage_mv: 3920,
-                            critical: false,
-                        },
-                    ),
-                    step(
-                        Some(60),
-                        StepAction::Telemetry {
-                            orientation: OrientationEstimate::new(0.0, 8.0, 0.0),
-                            accel_magnitude: 100,
-                        },
-                    ),
-                    step(Some(3100), StepAction::Wait { ms: 0 }),
-                ],
-            },
-            "fault" => Self {
-                name: "fault".into(),
-                steps: vec![
-                    step(
-                        None,
-                        StepAction::HostPose {
-                            orientation: OrientationEstimate::new(0.0, 0.0, 0.0),
-                        },
-                    ),
-                    step(Some(0), StepAction::Hello),
-                    step(
-                        Some(20),
-                        StepAction::Status {
-                            state: NodeState::Fault,
-                            error: DeviceErrorCode::IllegalState,
-                        },
-                    ),
-                    step(
-                        Some(40),
-                        StepAction::Battery {
-                            percent: 84,
-                            voltage_mv: 3920,
-                            critical: false,
-                        },
-                    ),
-                    step(
-                        Some(60),
-                        StepAction::Telemetry {
-                            orientation: OrientationEstimate::new(0.0, 8.0, 0.0),
-                            accel_magnitude: 100,
-                        },
-                    ),
-                    step(
-                        Some(80),
-                        StepAction::FaultFrame {
-                            code: 0x11,
-                            message: "simulated node fault".into(),
-                        },
-                    ),
-                ],
-            },
-            "critical-battery" => Self {
-                name: "critical-battery".into(),
-                steps: vec![
-                    step(
-                        None,
-                        StepAction::HostPose {
-                            orientation: OrientationEstimate::new(0.0, 0.0, 0.0),
-                        },
-                    ),
-                    step(Some(0), StepAction::Hello),
-                    step(
-                        Some(20),
-                        StepAction::Status {
-                            state: NodeState::Reporting,
-                            error: DeviceErrorCode::NoError,
-                        },
-                    ),
-                    step(
-                        Some(40),
-                        StepAction::Battery {
-                            percent: 4,
-                            voltage_mv: 2950,
-                            critical: true,
-                        },
-                    ),
-                    step(
-                        Some(60),
-                        StepAction::Telemetry {
-                            orientation: OrientationEstimate::new(0.0, 8.0, 0.0),
-                            accel_magnitude: 100,
-                        },
-                    ),
-                ],
-            },
-            "disconnect" => Self {
-                name: "disconnect".into(),
-                steps: vec![
-                    step(
-                        None,
-                        StepAction::HostPose {
-                            orientation: OrientationEstimate::new(0.0, 0.0, 0.0),
-                        },
-                    ),
-                    step(Some(0), StepAction::Hello),
-                    step(
-                        Some(20),
-                        StepAction::Status {
-                            state: NodeState::Reporting,
-                            error: DeviceErrorCode::NoError,
-                        },
-                    ),
-                    step(
-                        Some(40),
-                        StepAction::Battery {
-                            percent: 84,
-                            voltage_mv: 3920,
-                            critical: false,
-                        },
-                    ),
-                    step(
-                        Some(60),
-                        StepAction::Telemetry {
-                            orientation: OrientationEstimate::new(0.0, 8.0, 0.0),
-                            accel_magnitude: 100,
-                        },
-                    ),
-                    step(Some(120), StepAction::Disconnect),
-                ],
-            },
-            _ => Self {
-                name: "healthy".into(),
-                steps: vec![
-                    step(
-                        None,
-                        StepAction::HostPose {
-                            orientation: OrientationEstimate::new(0.0, 0.0, 0.0),
-                        },
-                    ),
-                    step(Some(0), StepAction::Hello),
-                    step(
-                        Some(20),
-                        StepAction::Status {
-                            state: NodeState::Reporting,
-                            error: DeviceErrorCode::NoError,
-                        },
-                    ),
-                    step(
-                        Some(40),
-                        StepAction::Battery {
-                            percent: 84,
-                            voltage_mv: 3920,
-                            critical: false,
-                        },
-                    ),
-                    step(
-                        Some(60),
-                        StepAction::Telemetry {
-                            orientation: OrientationEstimate::new(0.0, 8.0, 0.0),
-                            accel_magnitude: 100,
-                        },
-                    ),
-                ],
-            },
-        }
-    }
-
-    fn from_file(path: &str) -> Self {
-        let content = std::fs::read_to_string(path)
-            .unwrap_or_else(|err| panic!("failed to read scenario file {}: {}", path, err));
-        let parsed: ScenarioFile = toml::from_str(&content)
-            .unwrap_or_else(|err| panic!("failed to parse scenario file {}: {}", path, err));
-        let actions = parsed.actions.unwrap_or_default();
-
-        let steps = if let Some(step_files) = parsed.steps {
-            step_files.into_iter().map(parse_timeline_step).collect()
-        } else {
-            let node = parsed
-                .node
-                .unwrap_or_else(|| panic!("scenario file {} missing [node] section", path));
-            let battery = parsed
-                .battery
-                .unwrap_or_else(|| panic!("scenario file {} missing [battery] section", path));
-            let telemetry = parsed
-                .telemetry
-                .unwrap_or_else(|| panic!("scenario file {} missing [telemetry] section", path));
-
-            let mut steps = vec![
-                step(
-                    None,
-                    StepAction::HostPose {
-                        orientation: OrientationEstimate::new(0.0, 0.0, 0.0),
-                    },
-                ),
-                step(Some(0), StepAction::Hello),
-                step(
-                    Some(20),
-                    StepAction::Status {
-                        state: parse_node_state(&node.state),
-                        error: node
-                            .error
-                            .as_deref()
-                            .map(parse_error_code)
-                            .unwrap_or(DeviceErrorCode::NoError),
-                    },
-                ),
-                step(
-                    Some(40),
-                    StepAction::Battery {
-                        percent: battery.percent,
-                        voltage_mv: battery.voltage_mv,
-                        critical: battery.critical,
-                    },
-                ),
-                step(
-                    Some(60),
-                    StepAction::Telemetry {
-                        orientation: OrientationEstimate::new(
-                            telemetry.roll,
-                            telemetry.pitch,
-                            telemetry.yaw,
-                        ),
-                        accel_magnitude: telemetry.accel_magnitude,
-                    },
-                ),
-            ];
-
-            if let Some(fault) = actions.fault_frame {
-                steps.push(step(
-                    Some(80),
-                    StepAction::FaultFrame {
-                        code: fault.code,
-                        message: fault.message,
-                    },
-                ));
-            }
-            if actions.stale_after_telemetry.unwrap_or(false) {
-                steps.push(step(Some(3100), StepAction::Wait { ms: 0 }));
-            }
-            if actions.disconnect_after_telemetry.unwrap_or(false) {
-                steps.push(step(Some(120), StepAction::Disconnect));
-            }
-
-            steps
-        };
-
-        Self {
-            name: parsed.name.unwrap_or_else(|| path.to_string()),
-            steps,
-        }
-    }
-
-    fn name(&self) -> &str {
-        &self.name
-    }
-}
-
-fn step(at_ms: Option<u64>, action: StepAction) -> TimelineStep {
-    TimelineStep { at_ms, action }
-}
-
-fn parse_timeline_step(step_file: ScenarioStepFile) -> TimelineStep {
-    let action = match step_file.kind.as_str() {
-        "hello" => StepAction::Hello,
-        "status" => StepAction::Status {
-            state: parse_node_state(step_file.state.as_deref().unwrap_or("Reporting")),
-            error: step_file
-                .error
-                .as_deref()
-                .map(parse_error_code)
-                .unwrap_or(DeviceErrorCode::NoError),
-        },
-        "battery" => StepAction::Battery {
-            percent: step_file.percent.unwrap_or(100),
-            voltage_mv: step_file.voltage_mv.unwrap_or(4200),
-            critical: step_file.critical.unwrap_or(false),
-        },
-        "telemetry" => StepAction::Telemetry {
-            orientation: OrientationEstimate::new(
-                step_file.roll.unwrap_or(0.0),
-                step_file.pitch.unwrap_or(0.0),
-                step_file.yaw.unwrap_or(0.0),
-            ),
-            accel_magnitude: step_file.accel_magnitude.unwrap_or(100),
-        },
-        "fault" => StepAction::FaultFrame {
-            code: step_file.code.unwrap_or(0x11),
-            message: step_file
-                .message
-                .unwrap_or_else(|| "fault from step".into()),
-        },
-        "host-pose" => StepAction::HostPose {
-            orientation: OrientationEstimate::new(
-                step_file.roll.unwrap_or(0.0),
-                step_file.pitch.unwrap_or(0.0),
-                step_file.yaw.unwrap_or(0.0),
-            ),
-        },
-        "wait" => StepAction::Wait {
-            ms: step_file.ms.unwrap_or(0),
-        },
-        "stale" => StepAction::Stale,
-        "disconnect" => StepAction::Disconnect,
-        other => panic!("unsupported scenario step kind {}", other),
-    };
-
-    TimelineStep {
-        at_ms: step_file.at_ms,
-        action,
-    }
-}
-
-fn parse_node_state(value: &str) -> NodeState {
-    match value {
-        "DeepSleep" => NodeState::DeepSleep,
-        "Waking" => NodeState::Waking,
-        "LinkStandby" => NodeState::LinkStandby,
-        "Reporting" => NodeState::Reporting,
-        "ApplyingConfig" => NodeState::ApplyingConfig,
-        "Fault" => NodeState::Fault,
-        other => panic!("unsupported node state {}", other),
-    }
-}
-
-fn parse_error_code(value: &str) -> DeviceErrorCode {
-    match value {
-        "NoError" => DeviceErrorCode::NoError,
-        "I2cInitFailed" => DeviceErrorCode::I2cInitFailed,
-        "I2cTimeout" => DeviceErrorCode::I2cTimeout,
-        "I2cCommunicationFailed" => DeviceErrorCode::I2cCommunicationFailed,
-        "ImuNotFound" => DeviceErrorCode::ImuNotFound,
-        "BleInitFailed" => DeviceErrorCode::BleInitFailed,
-        "StorageInitFailed" => DeviceErrorCode::StorageInitFailed,
-        "ConfigInvalid" => DeviceErrorCode::ConfigInvalid,
-        "OutOfMemory" => DeviceErrorCode::OutOfMemory,
-        "InterruptConfigFailed" => DeviceErrorCode::InterruptConfigFailed,
-        "PowerManagementFailed" => DeviceErrorCode::PowerManagementFailed,
-        "LinkFailed" => DeviceErrorCode::LinkFailed,
-        "LinkDisconnected" => DeviceErrorCode::LinkDisconnected,
-        "ProtocolMismatch" => DeviceErrorCode::ProtocolMismatch,
-        "ValidationFailed" => DeviceErrorCode::ValidationFailed,
-        "Timeout" => DeviceErrorCode::Timeout,
-        "NotSupported" => DeviceErrorCode::NotSupported,
-        "IllegalState" => DeviceErrorCode::IllegalState,
-        other => panic!("unsupported device error code {}", other),
-    }
-}
-
-struct SimRuntime {
-    pose: RelativePoseCalculator,
-    servo: ServoController,
-    persisted_profile: Option<HostProfileSnapshot>,
-    host_orientation: [f32; 3],
-    node_orientation: [f32; 3],
-    pending_servo_target: Option<i16>,
-    node_observation: NodeObservation,
-    node_stale_timeout_ms: u32,
-    sim_time_ms: u64,
-    last_node_frame_ms: Option<u64>,
-    stale_reported: bool,
-}
-
-impl SimRuntime {
-    fn new(profile: &HostProfileSnapshot) -> Self {
-        let mut servo = ServoController::new();
-        servo.apply_config(servo_runtime_config(profile));
-
-        Self {
-            pose: RelativePoseCalculator::new(pose_runtime_config(profile)),
-            servo,
-            persisted_profile: Some(profile.clone()),
-            host_orientation: [0.0, 0.0, 0.0],
-            node_orientation: [0.0, 0.0, 0.0],
-            pending_servo_target: None,
-            node_observation: NodeObservation::new(),
-            node_stale_timeout_ms: profile.link.node_stale_timeout_ms,
-            sim_time_ms: 0,
-            last_node_frame_ms: None,
-            stale_reported: false,
-        }
-    }
-
-    fn apply_profile_to_runtime(&mut self, profile: &HostProfileSnapshot) {
-        self.pose = RelativePoseCalculator::new(pose_runtime_config(profile));
-        self.servo.apply_config(servo_runtime_config(profile));
-        self.pending_servo_target = None;
-        self.node_stale_timeout_ms = profile.link.node_stale_timeout_ms;
-    }
-
-    fn set_host_orientation(&mut self, orientation: OrientationEstimate) {
-        self.host_orientation = [orientation.roll, orientation.pitch, orientation.yaw];
-    }
-
-    fn replay_log(&self, kind: &str, details: &str) {
-        println!("[{:06} ms] {:<10} {}", self.sim_time_ms, kind, details);
-    }
-
-    fn mark_node_frame(&mut self) {
-        self.last_node_frame_ms = Some(self.sim_time_ms);
-        self.stale_reported = false;
-    }
-
-    fn advance_time(&mut self, ms: u64) {
-        if ms == 0 {
-            return;
-        }
-        self.replay_log("wait", &format!("{} ms", ms));
-        std::thread::sleep(Duration::from_millis(ms));
-        self.sim_time_ms = self.sim_time_ms.saturating_add(ms);
-    }
-
-    fn advance_to(&mut self, at_ms: u64) {
-        if at_ms > self.sim_time_ms {
-            self.advance_time(at_ms - self.sim_time_ms);
-        }
-    }
-
-    fn maybe_trigger_stale(&mut self, app: &mut HostApp) -> Result<(), DeviceError> {
-        if self.stale_reported {
-            return Ok(());
-        }
-
-        if let Some(last_node_frame_ms) = self.last_node_frame_ms {
-            if self.sim_time_ms.saturating_sub(last_node_frame_ms)
-                >= self.node_stale_timeout_ms as u64
-            {
-                self.replay_log("event", "node_timeout");
-                let stale_actions = app.on_node_timeout();
-                app.execute_actions(&stale_actions, self)?;
-                self.stale_reported = true;
-            }
-        }
-
-        Ok(())
-    }
-
-    fn print_summary(&self, app: &HostApp) {
-        let snapshot = app.status_snapshot(&self.node_observation);
-        println!("summary: {}", snapshot);
-
-        if let Some(status) = self.node_observation.status() {
-            println!(
-                "summary: status state={} uptime={}s deep_sleep={} motion={} revision={} error={}",
-                status.state,
-                status.uptime_seconds,
-                status.deep_sleep_count,
-                status.motion_detect_count,
-                status.profile_revision,
-                status.error_code
-            );
-        }
-
-        if let Some(battery) = self.node_observation.battery() {
-            println!(
-                "summary: battery {}% {}mV critical={}",
-                battery.level_percent, battery.voltage_mv, battery.is_critical
-            );
-        }
-    }
-}
-
-impl HostActionExecutor for SimRuntime {
-    fn start_local_pose(&mut self) -> Result<(), DeviceError> {
-        self.replay_log("action", "start_local_pose");
-        Ok(())
-    }
-
-    fn start_node_discovery(&mut self) -> Result<(), DeviceError> {
-        self.replay_log("action", "start_node_discovery");
-        Ok(())
-    }
-
-    fn mark_node_online(&mut self) -> Result<(), DeviceError> {
-        self.replay_log("action", "mark_node_online");
-        Ok(())
-    }
-
-    fn mark_node_stale(&mut self) -> Result<(), DeviceError> {
-        self.replay_log("action", "mark_node_stale");
-        Ok(())
-    }
-
-    fn compute_relative_pose(&mut self) -> Result<(), DeviceError> {
-        let relative = self
-            .pose
-            .calculate(self.host_orientation, self.node_orientation);
-        let target = self.pose.to_servo_targets(&relative);
-        self.pending_servo_target = Some(target.pitch);
-        self.replay_log(
-            "action",
-            &format!("compute_relative_pose pitch={}", target.pitch),
-        );
-        Ok(())
-    }
-
-    fn publish_servo_target(&mut self) -> Result<(), DeviceError> {
-        if let Some(target) = self.pending_servo_target.take() {
-            let cmd = self.servo.set_target(target).map_err(DeviceError::from)?;
-            self.replay_log(
-                "action",
-                &format!("publish_servo_target angle={}", cmd.target_angle),
-            );
-        }
-        Ok(())
-    }
-
-    fn hold_servo_target(&mut self) -> Result<(), DeviceError> {
-        self.replay_log("action", "hold_servo_target");
-        Ok(())
-    }
-
-    fn center_servo(&mut self) -> Result<(), DeviceError> {
-        let cmd = self.servo.center().map_err(DeviceError::from)?;
-        self.replay_log(
-            "action",
-            &format!("center_servo angle={}", cmd.target_angle),
-        );
-        Ok(())
-    }
-
-    fn disable_servo_output(&mut self) -> Result<(), DeviceError> {
-        self.servo.disable();
-        self.replay_log("action", "disable_servo_output");
-        Ok(())
-    }
-
-    fn persist_host_profile(&mut self, profile: &HostProfileSnapshot) -> Result<(), DeviceError> {
-        self.persisted_profile = Some(profile.clone());
-        self.replay_log("action", "persist_host_profile");
-        Ok(())
-    }
-
-    fn apply_host_profile(&mut self, profile: &HostProfileSnapshot) -> Result<(), DeviceError> {
-        self.apply_profile_to_runtime(profile);
-        self.replay_log("action", "apply_host_profile");
-        Ok(())
-    }
-
-    fn raise_fault(&mut self) -> Result<(), DeviceError> {
-        self.replay_log("action", "raise_fault");
-        Ok(())
-    }
-}
-
-fn inject_message(link: &mut SimHostLink, msg: &LinkMessage) {
-    let mut buf = [0u8; smartimu_protocol::MAX_PAYLOAD_SIZE];
-    let len = encode_message_with_header(msg, &mut buf).expect("encode simulated frame");
-    link.simulate_frame(&buf[..len]);
-}
-
-fn process_link_events(
-    app: &mut HostApp,
-    runtime: &mut SimRuntime,
-    link: &mut SimHostLink,
-) -> Result<(), DeviceError> {
-    while let Some(event) = link.poll_event() {
-        match event {
-            smartimu_link::LinkEvent::SessionOpened => {
-                runtime.replay_log("event", "session_opened");
-            }
-            smartimu_link::LinkEvent::SessionClosed => {
-                runtime.replay_log("event", "session_closed");
-                runtime.last_node_frame_ms = None;
-                runtime.stale_reported = false;
-                let actions = app.on_node_disconnected();
-                app.execute_actions(&actions, runtime)?;
-            }
-            smartimu_link::LinkEvent::DataReceived => {
-                if let Some(frame) = link.poll_frame() {
-                    runtime.mark_node_frame();
-                    match decode_message_with_header(frame.as_slice())
-                        .expect("decode simulated frame")
-                    {
-                        LinkMessage::NodeHello(hello) => {
-                            runtime
-                                .replay_log("event", &format!("node_hello id={}", hello.node_id));
-                            let actions = app.on_node_hello();
-                            app.execute_actions(&actions, runtime)?;
-                        }
-                        LinkMessage::NodeTelemetry(telemetry) => {
-                            if let Some(q) = telemetry.orientation {
-                                let quat = [
-                                    q[0] as f32 / 32767.0,
-                                    q[1] as f32 / 32767.0,
-                                    q[2] as f32 / 32767.0,
-                                    q[3] as f32 / 32767.0,
-                                ];
-                                let estimate = OrientationEstimate::from_quaternion(quat);
-                                runtime.node_orientation =
-                                    [estimate.roll, estimate.pitch, estimate.yaw];
-                            }
-                            runtime.replay_log(
-                                "event",
-                                &format!("node_telemetry accel_mag={}", telemetry.accel_magnitude),
-                            );
-                            let actions = app.on_node_telemetry();
-                            app.execute_actions(&actions, runtime)?;
-                        }
-                        LinkMessage::NodeStatus(status) => {
-                            runtime.replay_log(
-                                "event",
-                                &format!(
-                                    "node_status state={} error={}",
-                                    status.state, status.error_code
-                                ),
-                            );
-                            runtime.node_observation.update_status(status);
-                        }
-                        LinkMessage::NodeBattery(battery) => {
-                            runtime.replay_log(
-                                "event",
-                                &format!(
-                                    "node_battery percent={} voltage={} critical={}",
-                                    battery.level_percent, battery.voltage_mv, battery.is_critical
-                                ),
-                            );
-                            runtime.node_observation.update_battery(battery);
-                        }
-                        LinkMessage::Ack(ack) => {
-                            runtime.replay_log(
-                                "event",
-                                &format!(
-                                    "ack type=0x{:02X} result={}",
-                                    ack.original_msg_type, ack.result
-                                ),
-                            );
-                        }
-                        LinkMessage::Error(err) => {
-                            runtime.replay_log(
-                                "event",
-                                &format!("error code={} msg={}", err.error_code, err.as_str()),
-                            );
-                            let actions = app.on_pose_invalid();
-                            app.execute_actions(&actions, runtime)?;
-                        }
-                        LinkMessage::HostRequest(_) | LinkMessage::SetNodeConfig(_) => {}
-                    }
-                }
-            }
-            smartimu_link::LinkEvent::StateChanged => {
-                runtime.replay_log("event", "state_changed");
-            }
-            smartimu_link::LinkEvent::Error => {
-                runtime.replay_log("event", "link_error");
-            }
-        }
-    }
-
-    Ok(())
-}
-
-fn run_scenario(
-    scenario: &LoadedScenario,
-    app: &mut HostApp,
-    runtime: &mut SimRuntime,
-    link: &mut SimHostLink,
-) -> Result<(), DeviceError> {
-    for timeline_step in &scenario.steps {
-        if let Some(at_ms) = timeline_step.at_ms {
-            runtime.advance_to(at_ms);
-            runtime.maybe_trigger_stale(app)?;
-        }
-
-        match &timeline_step.action {
-            StepAction::Hello => {
-                inject_message(
-                    link,
-                    &LinkMessage::NodeHello(NodeHello::new(
-                        0x1234_5678,
-                        PROTOCOL_VERSION,
-                        0,
-                        1,
-                        0,
-                        Capabilities::MOTION_WAKE | Capabilities::BLE_PERIPHERAL,
-                        NodeState::Reporting,
-                    )),
-                );
-                process_link_events(app, runtime, link)?;
-            }
-            StepAction::Status { state, error } => {
-                inject_message(
-                    link,
-                    &LinkMessage::NodeStatus(NodeStatus::new(*state, 12, 3, 7, 1, *error)),
-                );
-                process_link_events(app, runtime, link)?;
-            }
-            StepAction::Battery {
-                percent,
-                voltage_mv,
-                critical,
-            } => {
-                inject_message(
-                    link,
-                    &LinkMessage::NodeBattery(NodeBattery {
-                        level_percent: *percent,
-                        voltage_mv: *voltage_mv,
-                        is_charging: false,
-                        is_critical: *critical,
-                    }),
-                );
-                process_link_events(app, runtime, link)?;
-
-                if *critical {
-                    let actions = app.on_pose_invalid();
-                    app.execute_actions(&actions, runtime)?;
-                }
-            }
-            StepAction::Telemetry {
-                orientation,
-                accel_magnitude,
-            } => {
-                let q = orientation.to_quaternion();
-                let orientation_q = q.map(|v| (v * 32767.0) as i16);
-                inject_message(
-                    link,
-                    &LinkMessage::NodeTelemetry(
-                        NodeTelemetry::new(runtime.sim_time_ms as u32)
-                            .with_orientation(orientation_q)
-                            .with_accel_magnitude(*accel_magnitude),
-                    ),
-                );
-                process_link_events(app, runtime, link)?;
-            }
-            StepAction::FaultFrame { code, message } => {
-                inject_message(link, &LinkMessage::Error(LinkError::new(*code, message)));
-                process_link_events(app, runtime, link)?;
-            }
-            StepAction::HostPose { orientation } => {
-                runtime.set_host_orientation(*orientation);
-                runtime.replay_log(
-                    "event",
-                    &format!(
-                        "host_pose roll={:.1} pitch={:.1} yaw={:.1}",
-                        orientation.roll, orientation.pitch, orientation.yaw
-                    ),
-                );
-                let actions = app.on_local_pose_ready();
-                app.execute_actions(&actions, runtime)?;
-            }
-            StepAction::Wait { ms } => {
-                runtime.advance_time(*ms);
-                runtime.maybe_trigger_stale(app)?;
-            }
-            StepAction::Stale => {
-                runtime.replay_log("event", "manual_stale");
-                let stale_actions = app.on_node_timeout();
-                app.execute_actions(&stale_actions, runtime)?;
-                runtime.stale_reported = true;
-            }
-            StepAction::Disconnect => {
-                link.simulate_session_closed();
-                process_link_events(app, runtime, link)?;
-            }
-        }
-    }
-
-    Ok(())
-}
+use smartimu_core::{
+    BoardLifecycle, BoardRole, DeviceId, DeviceProfile, HeartbeatStatus, LinkState, PoseTelemetry,
+    PowerState, Sequence, SessionId, StreamState, TimestampMs,
+};
+use smartimu_link::{DatagramLink, PeerInfo, SimDatagramLink};
+use smartimu_protocol::{Envelope, Heartbeat, Payload};
+use smartimu_state::{
+    BoardAction, BoardEvent, BoardRuntime, ControllerBoardActor, PoseBoardActor, heartbeat_for,
+};
 
 fn main() {
-    let scenario = LoadedScenario::from_args();
-    let profile = HostProfileSnapshot::default();
-    let mut app = HostApp::with_profile(profile.clone());
-    let mut runtime = SimRuntime::new(&profile);
-    let mut link = SimHostLink::new();
+    let mut sim = DualBoardSim::new();
+    sim.boot_and_connect();
+    sim.controller_request_stream();
+    sim.pose_send_telemetry(Sequence(2), TimestampMs(150));
+    sim.handle_usb_command(MaintenanceCommand::ReadStatus);
+    sim.controller_shutdown();
 
-    let startup_actions = app.init();
-    let _ = app.execute_actions(&startup_actions, &mut runtime);
-    let enable_actions = app.enable_control();
-    let _ = app.execute_actions(&enable_actions, &mut runtime);
+    println!("SmartIMU ESP-NOW dual-board simulation");
+    println!("controller_state={:?}", sim.controller.state());
+    println!("pose_state={:?}", sim.pose.state());
+    println!("remote_pose={:?}", sim.controller.remote());
+}
 
-    runtime.set_host_orientation(OrientationEstimate::new(0.0, 0.0, 0.0));
-    let pose_actions = app.on_local_pose_ready();
-    let _ = app.execute_actions(&pose_actions, &mut runtime);
+struct DualBoardSim {
+    pose: PoseBoardActor,
+    controller: ControllerBoardActor,
+    pose_link: SimDatagramLink,
+    controller_link: SimDatagramLink,
+    phone_gateway: PhoneGateway,
+    maintenance: MaintenanceConsole,
+    session_id: SessionId,
+}
 
-    println!("SmartIMU Host PC Simulator");
-    println!("scenario: {}", scenario.name());
-    println!(
-        "available scenarios: healthy | stale | fault | critical-battery | disconnect | <path>.toml"
-    );
+impl DualBoardSim {
+    fn new() -> Self {
+        let pose_profile = DeviceProfile::default_pose_board();
+        let controller_profile = DeviceProfile::default_controller_board();
+        let mut pose_link = SimDatagramLink::new(PeerInfo {
+            role: BoardRole::PoseBoard,
+            device_id: DeviceId(0x1001),
+            mac: [0x02, 0, 0, 0, 0, 1],
+        });
+        let mut controller_link = SimDatagramLink::new(PeerInfo {
+            role: BoardRole::ControllerBoard,
+            device_id: DeviceId(0x2001),
+            mac: [0x02, 0, 0, 0, 0, 2],
+        });
+        pose_link.bind_peer(controller_link.local()).unwrap();
+        controller_link.bind_peer(pose_link.local()).unwrap();
 
-    let _ = link.start_discovery();
-    link.simulate_session_opened();
-    let _ = process_link_events(&mut app, &mut runtime, &mut link);
+        Self {
+            pose: PoseBoardActor::new(pose_profile),
+            controller: ControllerBoardActor::new(controller_profile),
+            pose_link,
+            controller_link,
+            phone_gateway: PhoneGateway::new(SessionId(1)),
+            maintenance: MaintenanceConsole::new(),
+            session_id: SessionId(1),
+        }
+    }
 
-    let _ = run_scenario(&scenario, &mut app, &mut runtime, &mut link);
-    runtime.print_summary(&app);
+    fn boot_and_connect(&mut self) {
+        self.dispatch_pose(BoardEvent::BootReady);
+        self.dispatch_controller(BoardEvent::BootReady);
+        self.dispatch_pose(BoardEvent::LinkStable);
+        self.dispatch_controller(BoardEvent::LinkStable);
+
+        let status = heartbeat_for(
+            BoardLifecycle::ConnectedIdle,
+            LinkState::Stable,
+            PowerState::On,
+            StreamState::Stopped,
+            3900,
+        );
+        self.send_heartbeat(BoardRole::PoseBoard, status);
+        self.pump_frames();
+        assert_eq!(self.pose.state(), BoardLifecycle::ConnectedIdle);
+        assert_eq!(self.controller.state(), BoardLifecycle::ConnectedIdle);
+    }
+
+    fn controller_request_stream(&mut self) {
+        self.handle_phone_command(PhoneCommand::StartPoseStream {
+            now: TimestampMs(100),
+        });
+        self.pump_frames();
+        assert_eq!(self.pose.state(), BoardLifecycle::Streaming);
+        assert_eq!(self.controller.state(), BoardLifecycle::ReceivingStream);
+    }
+
+    #[cfg(test)]
+    fn controller_request_stream_without_pumping(&mut self) {
+        self.handle_phone_command(PhoneCommand::StartPoseStream {
+            now: TimestampMs(100),
+        });
+        assert_eq!(self.controller.state(), BoardLifecycle::RequestingStream);
+    }
+
+    #[cfg(test)]
+    fn controller_request_stop_stream(&mut self) {
+        self.handle_phone_command(PhoneCommand::StopPoseStream);
+        self.pump_frames();
+        assert_eq!(self.pose.state(), BoardLifecycle::ConnectedIdle);
+    }
+
+    fn pose_send_telemetry(&mut self, sequence: Sequence, at: TimestampMs) {
+        let telemetry = PoseTelemetry {
+            sequence,
+            timestamp_ms: at,
+            quaternion: Some([0, 0, 0, 32767]),
+            raw_accel: None,
+            raw_gyro: None,
+            battery_mv: 3900,
+        };
+        let envelope = Envelope::new(
+            sequence,
+            self.session_id,
+            BoardRole::PoseBoard,
+            BoardRole::ControllerBoard,
+            Payload::ImuTelemetry(telemetry),
+        );
+        self.pose_link.send_frame(&envelope).unwrap();
+        self.pump_frames();
+        assert_eq!(self.controller.remote().last_sequence, sequence);
+    }
+
+    fn controller_shutdown(&mut self) {
+        self.dispatch_controller(BoardEvent::ShutdownHoldSatisfied);
+        self.pump_frames();
+        assert_eq!(self.controller.state(), BoardLifecycle::ShuttingDown);
+        assert_eq!(self.pose.state(), BoardLifecycle::ConnectedIdle);
+    }
+
+    fn dispatch_pose(&mut self, event: BoardEvent) {
+        let mut runtime = PoseSimRuntime {
+            link: &mut self.pose_link,
+            session_id: self.session_id,
+        };
+        self.pose.dispatch(event, &mut runtime).unwrap();
+    }
+
+    fn dispatch_controller(&mut self, event: BoardEvent) {
+        let mut runtime = ControllerSimRuntime {
+            link: &mut self.controller_link,
+            session_id: self.session_id,
+        };
+        self.controller.dispatch(event, &mut runtime).unwrap();
+    }
+
+    fn handle_phone_command(&mut self, command: PhoneCommand) {
+        let context = PhoneGatewayContext {
+            controller_profile: default_controller_snapshot(1),
+            remote_pose: self.controller.remote(),
+            controller_state: self.controller.state(),
+        };
+        let outputs = self.phone_gateway.handle(command, context);
+
+        for output in outputs {
+            match output {
+                GatewayOutput::ControllerEvent(event) => self.dispatch_controller(event),
+                GatewayOutput::SendToPoseBoard(envelope) => {
+                    self.controller_link.send_frame(&envelope).unwrap();
+                }
+                GatewayOutput::Reply(reply) => {
+                    println!("phone_reply={reply:?}");
+                }
+                GatewayOutput::PersistControllerProfile(_) => {}
+            }
+        }
+    }
+
+    fn handle_usb_command(&mut self, command: MaintenanceCommand) {
+        let context = MaintenanceContext {
+            role: BoardRole::ControllerBoard,
+            device_id: DeviceId(0x2001),
+            lifecycle: self.controller.state(),
+            version: MaintenanceVersion {
+                protocol_version: smartimu_core::PROTOCOL_VERSION,
+                firmware_major: 0,
+                firmware_minor: 1,
+                firmware_patch: 0,
+            },
+            profile: default_controller_snapshot(1),
+            remote_pose: Some(self.controller.remote()),
+            last_error: smartimu_core::ErrorCode::None,
+        };
+        let outputs = self.maintenance.handle(command, context);
+
+        for output in outputs {
+            match output {
+                MaintenanceOutput::Reply(reply) => {
+                    println!("usb_reply={}", format_reply(reply));
+                }
+                MaintenanceOutput::Action(MaintenanceAction::ClearPairing(target)) => {
+                    println!("usb_action=clear_pairing target={target:?}");
+                }
+                MaintenanceOutput::Action(MaintenanceAction::RestoreFactoryConfig(target)) => {
+                    println!("usb_action=restore_factory target={target:?}");
+                }
+                MaintenanceOutput::Action(MaintenanceAction::ForwardConfigToPose(dto)) => {
+                    let envelope = Envelope::new(
+                        Sequence(77),
+                        self.session_id,
+                        BoardRole::ControllerBoard,
+                        BoardRole::PoseBoard,
+                        Payload::ConfigUpdateRequest(smartimu_protocol::ConfigUpdateRequest {
+                            dto,
+                        }),
+                    );
+                    self.controller_link.send_frame(&envelope).unwrap();
+                }
+                MaintenanceOutput::Action(MaintenanceAction::PhoneStartPoseStream) => {
+                    self.handle_phone_command(PhoneCommand::StartPoseStream {
+                        now: TimestampMs(100),
+                    });
+                }
+                MaintenanceOutput::Action(MaintenanceAction::PhoneStopPoseStream) => {
+                    self.handle_phone_command(PhoneCommand::StopPoseStream);
+                }
+                MaintenanceOutput::Action(MaintenanceAction::PhoneReadPoseSnapshot) => {
+                    self.handle_phone_command(PhoneCommand::ReadPoseBoardSnapshot);
+                }
+                MaintenanceOutput::Action(MaintenanceAction::PersistProfile(_)) => {
+                    println!("usb_action=persist_profile");
+                }
+                MaintenanceOutput::Action(MaintenanceAction::EnterBootloader) => {
+                    println!("usb_action=enter_bootloader");
+                }
+                MaintenanceOutput::Action(MaintenanceAction::Reboot) => {
+                    println!("usb_action=reboot");
+                }
+            }
+        }
+    }
+
+    fn send_heartbeat(&mut self, from: BoardRole, status: HeartbeatStatus) {
+        let envelope = Envelope::new(
+            Sequence(0),
+            self.session_id,
+            from,
+            from.peer(),
+            Payload::Heartbeat(Heartbeat {
+                device_id: DeviceId(if from == BoardRole::PoseBoard {
+                    0x1001
+                } else {
+                    0x2001
+                }),
+                status,
+            }),
+        );
+        match from {
+            BoardRole::PoseBoard => self.pose_link.send_frame(&envelope).unwrap(),
+            BoardRole::ControllerBoard => self.controller_link.send_frame(&envelope).unwrap(),
+        }
+    }
+
+    #[cfg(test)]
+    fn send_power_off_notice(
+        &mut self,
+        from: BoardRole,
+        reason: smartimu_protocol::PowerOffReason,
+    ) {
+        let envelope = Envelope::new(
+            Sequence(99),
+            self.session_id,
+            from,
+            from.peer(),
+            Payload::PowerOffNotice(smartimu_protocol::PowerOffNotice { reason }),
+        );
+        match from {
+            BoardRole::PoseBoard => self.pose_link.send_frame(&envelope).unwrap(),
+            BoardRole::ControllerBoard => self.controller_link.send_frame(&envelope).unwrap(),
+        }
+    }
+
+    fn pump_frames(&mut self) {
+        self.pose_link.drain_outgoing_to(&mut self.controller_link);
+        self.controller_link.drain_outgoing_to(&mut self.pose_link);
+
+        while let Some(envelope) = self.pose_link.poll_frame().unwrap() {
+            self.handle_pose_rx(envelope);
+        }
+        while let Some(envelope) = self.controller_link.poll_frame().unwrap() {
+            self.handle_controller_rx(envelope);
+        }
+
+        self.pose_link.drain_outgoing_to(&mut self.controller_link);
+        while let Some(envelope) = self.controller_link.poll_frame().unwrap() {
+            self.handle_controller_rx(envelope);
+        }
+    }
+
+    fn handle_pose_rx(&mut self, envelope: Envelope) {
+        match envelope.payload {
+            Payload::ImuStreamStartRequest(request) => {
+                self.dispatch_pose(BoardEvent::ImuStreamStartRequest {
+                    sequence: envelope.sequence,
+                    request,
+                    now: TimestampMs(100),
+                });
+            }
+            Payload::ImuStreamStopRequest(_) => {
+                self.dispatch_pose(BoardEvent::ImuStreamStopRequest {
+                    sequence: envelope.sequence,
+                });
+            }
+            Payload::PowerOffNotice(notice) => {
+                self.dispatch_pose(BoardEvent::PeerPowerOffNoticeReceived {
+                    reason: notice.reason,
+                });
+            }
+            Payload::PowerOffRequest(request) => {
+                self.dispatch_pose(BoardEvent::RemotePowerOffRequest(request));
+            }
+            Payload::Heartbeat(heartbeat) => {
+                self.dispatch_pose(BoardEvent::HeartbeatReceived {
+                    at: TimestampMs(100),
+                    status: heartbeat.status,
+                });
+            }
+            _ => {}
+        }
+    }
+
+    fn handle_controller_rx(&mut self, envelope: Envelope) {
+        match envelope.payload {
+            Payload::Ack(ack) => {
+                self.dispatch_controller(BoardEvent::StreamStartAck {
+                    sequence: ack.acked_sequence,
+                    accepted: ack.accepted,
+                });
+            }
+            Payload::ImuTelemetry(telemetry) => {
+                self.dispatch_controller(BoardEvent::PoseTelemetryReceived {
+                    sequence: telemetry.sequence,
+                    at: telemetry.timestamp_ms,
+                });
+            }
+            Payload::Heartbeat(heartbeat) => {
+                self.dispatch_controller(BoardEvent::HeartbeatReceived {
+                    at: TimestampMs(100),
+                    status: heartbeat.status,
+                });
+            }
+            Payload::PowerOffNotice(notice) => {
+                self.dispatch_controller(BoardEvent::PeerPowerOffNoticeReceived {
+                    reason: notice.reason,
+                });
+            }
+            _ => {}
+        }
+    }
+}
+
+struct PoseSimRuntime<'a> {
+    link: &'a mut SimDatagramLink,
+    session_id: SessionId,
+}
+
+impl BoardRuntime for PoseSimRuntime<'_> {
+    fn execute(
+        &mut self,
+        action: BoardAction,
+    ) -> Result<Option<BoardEvent>, smartimu_core::ErrorCode> {
+        match action {
+            BoardAction::StartImu => Ok(Some(BoardEvent::ImuReady)),
+            BoardAction::SendAck(ack) => {
+                let envelope = Envelope::new(
+                    Sequence(ack.acked_sequence.0),
+                    self.session_id,
+                    BoardRole::PoseBoard,
+                    BoardRole::ControllerBoard,
+                    Payload::Ack(ack),
+                );
+                self.link
+                    .send_frame(&envelope)
+                    .map_err(|_| smartimu_core::ErrorCode::ActionFailed)?;
+                Ok(None)
+            }
+            BoardAction::SendPowerOffNotice(reason) => {
+                let envelope = Envelope::new(
+                    Sequence(99),
+                    self.session_id,
+                    BoardRole::PoseBoard,
+                    BoardRole::ControllerBoard,
+                    Payload::PowerOffNotice(smartimu_protocol::PowerOffNotice { reason }),
+                );
+                self.link
+                    .send_frame(&envelope)
+                    .map_err(|_| smartimu_core::ErrorCode::ActionFailed)?;
+                Ok(None)
+            }
+            BoardAction::StartTelemetry
+            | BoardAction::StopTelemetry
+            | BoardAction::StartHandshake
+            | BoardAction::SendHello
+            | BoardAction::ReleasePowerLatch => Ok(None),
+            _ => Ok(None),
+        }
+    }
+}
+
+struct ControllerSimRuntime<'a> {
+    link: &'a mut SimDatagramLink,
+    session_id: SessionId,
+}
+
+impl BoardRuntime for ControllerSimRuntime<'_> {
+    fn execute(
+        &mut self,
+        action: BoardAction,
+    ) -> Result<Option<BoardEvent>, smartimu_core::ErrorCode> {
+        match action {
+            BoardAction::SendImuStreamStartRequest(request) => {
+                let envelope = Envelope::new(
+                    Sequence(1),
+                    self.session_id,
+                    BoardRole::ControllerBoard,
+                    BoardRole::PoseBoard,
+                    Payload::ImuStreamStartRequest(request),
+                );
+                self.link
+                    .send_frame(&envelope)
+                    .map_err(|_| smartimu_core::ErrorCode::ActionFailed)?;
+                Ok(None)
+            }
+            BoardAction::SendPowerOffNotice(reason) => {
+                let envelope = Envelope::new(
+                    Sequence(99),
+                    self.session_id,
+                    BoardRole::ControllerBoard,
+                    BoardRole::PoseBoard,
+                    Payload::PowerOffNotice(smartimu_protocol::PowerOffNotice { reason }),
+                );
+                self.link
+                    .send_frame(&envelope)
+                    .map_err(|_| smartimu_core::ErrorCode::ActionFailed)?;
+                Ok(None)
+            }
+            BoardAction::SendImuStreamStopRequest => {
+                let envelope = Envelope::new(
+                    Sequence(2),
+                    self.session_id,
+                    BoardRole::ControllerBoard,
+                    BoardRole::PoseBoard,
+                    Payload::ImuStreamStopRequest(smartimu_protocol::ImuStreamStopRequest {
+                        reason: smartimu_protocol::StopReason::Operator,
+                    }),
+                );
+                self.link
+                    .send_frame(&envelope)
+                    .map_err(|_| smartimu_core::ErrorCode::ActionFailed)?;
+                Ok(None)
+            }
+            BoardAction::ReleasePowerLatch
+            | BoardAction::EnterSafeControl
+            | BoardAction::StartHandshake
+            | BoardAction::SendHello => Ok(None),
+            _ => Ok(None),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use smartimu_controller_board::{ControllerBoardApp, ControllerBoardPorts, MaintenanceTarget};
+    use smartimu_pose_board::{PoseBoardApp, PoseBoardPorts};
+    use smartimu_protocol::PowerOffReason;
+
+    #[test]
+    fn dual_board_stream_lifecycle() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+        sim.controller_request_stream();
+        sim.pose_send_telemetry(Sequence(7), TimestampMs(220));
+        assert_eq!(sim.controller.remote().stream_state, StreamState::Active);
+        assert_eq!(sim.controller.remote().last_sequence, Sequence(7));
+    }
+
+    #[test]
+    fn remote_poweroff_notice_stops_controller_using_pose() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+        sim.controller_request_stream();
+        sim.send_power_off_notice(BoardRole::PoseBoard, PowerOffReason::BatteryCritical);
+        sim.pump_frames();
+        assert_eq!(sim.controller.state(), BoardLifecycle::ConnectedIdle);
+        assert_eq!(sim.controller.remote().power_state, PowerState::PoweringOff);
+        assert_eq!(sim.controller.remote().stream_state, StreamState::Stopped);
+    }
+
+    #[test]
+    fn controller_timeout_leaves_receiving_stream() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+        sim.controller_request_stream();
+        let mut runtime = ControllerSimRuntime {
+            link: &mut sim.controller_link,
+            session_id: sim.session_id,
+        };
+        sim.controller
+            .dispatch(BoardEvent::TelemetryStale, &mut runtime)
+            .unwrap();
+        assert_eq!(sim.controller.state(), BoardLifecycle::ConnectedIdle);
+        assert!(sim.controller.stats().executed_actions > 0);
+    }
+
+    #[test]
+    fn espnow_packet_loss_keeps_stream_request_pending_until_timeout() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+
+        sim.controller_request_stream_without_pumping();
+        sim.controller_link.drop_outgoing();
+        assert_eq!(sim.pose.state(), BoardLifecycle::ConnectedIdle);
+        assert_eq!(sim.controller.state(), BoardLifecycle::RequestingStream);
+
+        sim.dispatch_controller(BoardEvent::ControlAckTimeout);
+
+        assert_eq!(sim.controller.state(), BoardLifecycle::ConnectedIdle);
+        assert_eq!(sim.controller.remote().stream_state, StreamState::Stopped);
+    }
+
+    #[test]
+    fn ack_loss_returns_controller_to_idle_after_timeout() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+
+        sim.controller_request_stream_without_pumping();
+        sim.controller_link.drain_outgoing_to(&mut sim.pose_link);
+        while let Some(envelope) = sim.pose_link.poll_frame().unwrap() {
+            sim.handle_pose_rx(envelope);
+        }
+        assert_eq!(sim.pose.state(), BoardLifecycle::Streaming);
+
+        sim.pose_link.drop_outgoing();
+        assert_eq!(sim.controller.state(), BoardLifecycle::RequestingStream);
+        sim.dispatch_controller(BoardEvent::ControlAckTimeout);
+
+        assert_eq!(sim.controller.state(), BoardLifecycle::ConnectedIdle);
+        assert_eq!(sim.controller.remote().stream_state, StreamState::Stopped);
+    }
+
+    #[test]
+    fn heartbeat_timeout_stops_both_sides_using_stream() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+        sim.controller_request_stream();
+
+        sim.dispatch_pose(BoardEvent::HeartbeatTimeout);
+        sim.dispatch_controller(BoardEvent::HeartbeatTimeout);
+
+        assert_eq!(sim.pose.state(), BoardLifecycle::ConnectedIdle);
+        assert_eq!(sim.controller.state(), BoardLifecycle::ConnectedIdle);
+        assert_eq!(sim.controller.remote().link_state, LinkState::Timeout);
+    }
+
+    #[test]
+    fn pose_low_battery_auto_shutdown_notifies_controller() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+        sim.controller_request_stream();
+
+        sim.dispatch_pose(BoardEvent::BatteryCritical);
+        sim.pump_frames();
+
+        assert_eq!(sim.pose.state(), BoardLifecycle::ShuttingDown);
+        assert_eq!(sim.controller.remote().power_state, PowerState::PoweringOff);
+        assert_eq!(sim.controller.state(), BoardLifecycle::ConnectedIdle);
+    }
+
+    #[test]
+    fn phone_can_update_controller_config() {
+        let mut sim = DualBoardSim::new();
+        let dto = smartimu_core::BoardConfigDto {
+            schema_version: 1,
+            profile_version: 22,
+            target_role: BoardRole::ControllerBoard,
+            profile: DeviceProfile::default_controller_board(),
+        };
+
+        sim.handle_phone_command(PhoneCommand::WriteControllerConfig(dto));
+
+        assert_eq!(sim.controller.state(), BoardLifecycle::Booting);
+    }
+
+    #[test]
+    fn phone_can_request_pose_board_poweroff_through_controller() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+
+        sim.handle_phone_command(PhoneCommand::RequestPoseBoardPowerOff {
+            reason: PowerOffReason::RemoteRequest,
+        });
+        sim.pump_frames();
+
+        assert_eq!(sim.pose.state(), BoardLifecycle::ShuttingDown);
+    }
+
+    #[test]
+    fn usb_maintenance_clear_pairing_is_accepted() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+
+        sim.handle_usb_command(MaintenanceCommand::ClearPairing {
+            target: MaintenanceTarget::Both,
+        });
+
+        assert_eq!(sim.controller.state(), BoardLifecycle::ConnectedIdle);
+    }
+
+    #[test]
+    fn usb_maintenance_can_forward_pose_config() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+        let dto = smartimu_core::BoardConfigDto {
+            schema_version: 1,
+            profile_version: 10,
+            target_role: BoardRole::PoseBoard,
+            profile: DeviceProfile::default_pose_board(),
+        };
+
+        sim.handle_usb_command(MaintenanceCommand::ApplyConfig(dto));
+        sim.pump_frames();
+
+        assert_eq!(sim.pose.state(), BoardLifecycle::ConnectedIdle);
+    }
+
+    #[test]
+    fn phone_can_forward_pose_config_through_controller() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+        let dto = smartimu_core::BoardConfigDto {
+            schema_version: 1,
+            profile_version: 11,
+            target_role: BoardRole::PoseBoard,
+            profile: DeviceProfile::default_pose_board(),
+        };
+
+        sim.handle_phone_command(PhoneCommand::WritePoseBoardConfig(dto));
+        sim.pump_frames();
+
+        assert_eq!(sim.pose.state(), BoardLifecycle::ConnectedIdle);
+    }
+
+    #[test]
+    fn controller_can_stop_pose_stream() {
+        let mut sim = DualBoardSim::new();
+        sim.boot_and_connect();
+        sim.controller_request_stream();
+
+        sim.controller_request_stop_stream();
+
+        assert_eq!(sim.pose.state(), BoardLifecycle::ConnectedIdle);
+    }
+
+    #[derive(Default)]
+    struct MockPosePorts {
+        telemetry_started: bool,
+    }
+
+    impl PoseBoardPorts for MockPosePorts {
+        fn start_imu(&mut self) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn stop_imu(&mut self) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn read_telemetry(
+            &mut self,
+            sequence: Sequence,
+            timestamp_ms: TimestampMs,
+        ) -> Result<PoseTelemetry, smartimu_core::ErrorCode> {
+            Ok(PoseTelemetry {
+                sequence,
+                timestamp_ms,
+                quaternion: None,
+                raw_accel: Some([0, 0, 0]),
+                raw_gyro: Some([0, 0, 0]),
+                battery_mv: 3900,
+            })
+        }
+
+        fn start_telemetry(&mut self) -> Result<(), smartimu_core::ErrorCode> {
+            self.telemetry_started = true;
+            Ok(())
+        }
+
+        fn stop_telemetry(&mut self) -> Result<(), smartimu_core::ErrorCode> {
+            self.telemetry_started = false;
+            Ok(())
+        }
+
+        fn persist_profile(
+            &mut self,
+            _dto: smartimu_core::BoardConfigDto,
+        ) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn persist_peer(&mut self, _peer: PeerInfo) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn release_power_latch(&mut self) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn show_fault(&mut self, _error: smartimu_core::ErrorCode) {}
+    }
+
+    #[derive(Default)]
+    struct MockControllerPorts {
+        safe_control: bool,
+    }
+
+    impl ControllerBoardPorts for MockControllerPorts {
+        fn persist_profile(
+            &mut self,
+            _snapshot: smartimu_core::ProfileSnapshot,
+        ) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn persist_peer(&mut self, _peer: PeerInfo) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn clear_pairing(&mut self) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn restore_factory_config(&mut self) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn enter_safe_control(&mut self) {
+            self.safe_control = true;
+        }
+
+        fn release_power_latch(&mut self) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn enter_bootloader(&mut self) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn reboot(&mut self) -> Result<(), smartimu_core::ErrorCode> {
+            Ok(())
+        }
+
+        fn show_fault(&mut self, _error: smartimu_core::ErrorCode) {}
+    }
+
+    #[test]
+    fn new_board_apps_exchange_stream_request_over_datagram_link() {
+        let session_id = SessionId(11);
+        let mut pose_link = SimDatagramLink::new(PeerInfo {
+            role: BoardRole::PoseBoard,
+            device_id: DeviceId(0x1001),
+            mac: [1, 1, 1, 1, 1, 1],
+        });
+        let mut controller_link = SimDatagramLink::new(PeerInfo {
+            role: BoardRole::ControllerBoard,
+            device_id: DeviceId(0x2001),
+            mac: [2, 2, 2, 2, 2, 2],
+        });
+        pose_link.bind_peer(controller_link.local()).unwrap();
+        controller_link.bind_peer(pose_link.local()).unwrap();
+
+        let mut pose = PoseBoardApp::new(
+            DeviceProfile::default_pose_board(),
+            pose_link,
+            MockPosePorts::default(),
+            session_id,
+            DeviceId(0x1001),
+        );
+        let mut controller = ControllerBoardApp::new(
+            default_controller_snapshot(1),
+            controller_link,
+            MockControllerPorts::default(),
+            session_id,
+            DeviceId(0x2001),
+            MaintenanceVersion {
+                protocol_version: smartimu_core::PROTOCOL_VERSION,
+                firmware_major: 0,
+                firmware_minor: 1,
+                firmware_patch: 0,
+            },
+        );
+
+        pose.handle_event(BoardEvent::BootReady).unwrap();
+        controller.handle_event(BoardEvent::BootReady).unwrap();
+        pose.handle_event(BoardEvent::LinkStable).unwrap();
+        controller.handle_event(BoardEvent::LinkStable).unwrap();
+
+        controller
+            .handle_phone_command(PhoneCommand::StartPoseStream {
+                now: TimestampMs(500),
+            })
+            .unwrap();
+        controller.link_mut().drain_outgoing_to(pose.link_mut());
+        pose.poll_link(TimestampMs(500)).unwrap();
+        pose.link_mut().drain_outgoing_to(controller.link_mut());
+        controller.poll_link(TimestampMs(510)).unwrap();
+
+        assert_eq!(pose.state(), BoardLifecycle::Streaming);
+        assert_eq!(controller.state(), BoardLifecycle::ReceivingStream);
+    }
 }

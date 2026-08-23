@@ -1,0 +1,25 @@
+[package]
+name = "esp32c6-common"
+edition = "2024"
+rust-version = "1.88"
+version = "0.1.0"
+
+[dependencies]
+esp-alloc = { version = "=0.9.0", features = ["esp32c6"] }
+embedded-hal = "1.0.0"
+embedded-storage = "0.3.1"
+esp-hal = { version = "=1.0.0", features = ["esp32c6", "unstable"] }
+esp-println = { version = "=0.16.1", default-features = false, features = ["esp32c6", "uart"] }
+esp-radio = { version = "=0.17.0", features = ["esp32c6", "esp-now", "esp-alloc", "unstable"] }
+esp-storage = { version = "=0.7.0", features = ["esp32c6"] }
+postcard = { version = "1.1.3", default-features = false }
+serde = { version = "1.0.228", default-features = false }
+smartimu-controller-board = { path = "../../crates/smartimu-controller-board" }
+smartimu-core = { path = "../../crates/smartimu-core" }
+smartimu-link = { path = "../../crates/smartimu-link" }
+smartimu-link-espnow = { path = "../../crates/smartimu-link-espnow" }
+smartimu-pose-board = { path = "../../crates/smartimu-pose-board" }
+smartimu-state = { path = "../../crates/smartimu-state" }
+
+[profile.dev.package.esp-storage]
+opt-level = 3

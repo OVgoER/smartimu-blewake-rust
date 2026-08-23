@@ -1,5 +1,9 @@
 [target.riscv32imac-unknown-none-elf]
 runner = "espflash flash --monitor --chip esp32c6"
+rustflags = [
+  "-C", "force-frame-pointers",
+  "-C", "link-arg=-Tlinkall.x",
+]
 
 [target.riscv32imc-unknown-none-elf]
 runner = "espflash flash --monitor --chip esp32c3"
@@ -10,12 +14,6 @@ ESP_LOG="info"
 [build]
 # Default to esp32c6. For esp32c3, invoke Cargo with
 # `--target riscv32imc-unknown-none-elf --no-default-features --features chip-esp32c3`.
-rustflags = [
-  # Required to obtain backtraces (e.g. when using the "esp-backtrace" crate.)
-  # NOTE: May negatively impact performance of produced code
-  "-C", "force-frame-pointers",
-]
-
 target = "riscv32imac-unknown-none-elf"
 
 [unstable]

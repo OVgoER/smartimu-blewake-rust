@@ -1,0 +1,1 @@
+{"rustc":6817557220965521185,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[11074397882083515537,"build_script_build",false,7445131450895585285],[6878267313589302705,"build_script_build",false,3332897600271257350]],"local":[{"Precalculated":"0.7.0"}],"rustflags":["-C","force-frame-pointers","-C","link-arg=-Tlinkall.x"],"config":0,"compile_kind":0}

@@ -10,4 +10,4 @@ path = "src/lib.rs"
 [dependencies]
 postcard.workspace = true
 serde.workspace = true
-smartimu-core = { path = "../smartimu-core" }
+smartimu-core.workspace = true

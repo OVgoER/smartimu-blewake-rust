@@ -1,3 +1,0 @@
-cargo:rustc-link-search=F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\build\esp32c3-d81292a02d97aeff\out
-cargo:rerun-if-changed=device.x
-cargo:rerun-if-changed=build.rs

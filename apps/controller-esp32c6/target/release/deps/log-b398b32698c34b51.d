@@ -1,0 +1,10 @@
+F:\project\rust\smartimu-blewake\apps\controller-esp32c6\target\release\deps\log-b398b32698c34b51.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\macros.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\serde.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\__private_api.rs
+
+F:\project\rust\smartimu-blewake\apps\controller-esp32c6\target\release\deps\liblog-b398b32698c34b51.rlib: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\macros.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\serde.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\__private_api.rs
+
+F:\project\rust\smartimu-blewake\apps\controller-esp32c6\target\release\deps\liblog-b398b32698c34b51.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\macros.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\serde.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\__private_api.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\macros.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\serde.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\__private_api.rs:

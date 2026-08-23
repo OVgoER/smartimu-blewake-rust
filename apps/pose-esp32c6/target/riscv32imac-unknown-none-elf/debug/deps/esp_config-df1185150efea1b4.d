@@ -1,0 +1,6 @@
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\riscv32imac-unknown-none-elf\debug\deps\esp_config-df1185150efea1b4.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-config-0.7.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-config-0.7.0\src\../README.md
+
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\riscv32imac-unknown-none-elf\debug\deps\libesp_config-df1185150efea1b4.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-config-0.7.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-config-0.7.0\src\../README.md
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-config-0.7.0\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\esp-config-0.7.0\src\../README.md:

@@ -1,0 +1,9 @@
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\riscv32imac-unknown-none-elf\release\deps\embedded_storage-5eb44c50e1686ed1.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\iter.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\nor_flash.rs
+
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\riscv32imac-unknown-none-elf\release\deps\libembedded_storage-5eb44c50e1686ed1.rlib: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\iter.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\nor_flash.rs
+
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\riscv32imac-unknown-none-elf\release\deps\libembedded_storage-5eb44c50e1686ed1.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\iter.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\nor_flash.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\iter.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-0.3.1\src\nor_flash.rs:

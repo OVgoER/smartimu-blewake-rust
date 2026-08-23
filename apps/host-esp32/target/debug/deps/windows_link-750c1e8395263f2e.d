@@ -1,8 +1,0 @@
-F:\project\rust\smartimu-blewake\apps\host-esp32\target\debug\deps\windows_link-750c1e8395263f2e.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\windows-link-0.2.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\windows-link-0.2.1\src\../readme.md
-
-F:\project\rust\smartimu-blewake\apps\host-esp32\target\debug\deps\libwindows_link-750c1e8395263f2e.rlib: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\windows-link-0.2.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\windows-link-0.2.1\src\../readme.md
-
-F:\project\rust\smartimu-blewake\apps\host-esp32\target\debug\deps\libwindows_link-750c1e8395263f2e.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\windows-link-0.2.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\windows-link-0.2.1\src\../readme.md
-
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\windows-link-0.2.1\src\lib.rs:
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\windows-link-0.2.1\src\../readme.md:

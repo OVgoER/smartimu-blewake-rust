@@ -1,0 +1,34 @@
+{
+  "pose": {
+    "role": "PoseBoard",
+    "port": "COM3",
+    "expectedChip": "esp32c6",
+    "expectedMac": "98:a3:16:a0:ad:c0",
+    "imu": {
+      "currentModel": "mpu6050",
+      "futureModelMayChange": true,
+      "intGpio": 3,
+      "sclGpio": 7,
+      "sdaGpio": 6
+    }
+  },
+  "controller": {
+    "role": "ControllerBoard",
+    "port": "COM7",
+    "expectedChip": "esp32c6",
+    "expectedMac": "58:8c:81:3c:6f:24"
+  },
+  "commonHardware": {
+    "chip": "esp32c6 revision v0.2",
+    "flashSize": "16MB",
+    "boardsAreCurrentlyIdentical": true,
+    "boardsMayDivergeLater": true,
+    "statusLed": {
+      "kind": "gpio",
+      "gpio": 22
+    },
+    "powerButtonGpio": null,
+    "powerLatchGpio": null,
+    "batteryAdcGpio": null
+  }
+}

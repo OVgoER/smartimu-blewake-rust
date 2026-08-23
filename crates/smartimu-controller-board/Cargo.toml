@@ -1,0 +1,15 @@
+[package]
+name = "smartimu-controller-board"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+heapless.workspace = true
+smartimu-core.workspace = true
+smartimu-link.workspace = true
+smartimu-protocol.workspace = true
+smartimu-state.workspace = true

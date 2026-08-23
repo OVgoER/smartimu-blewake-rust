@@ -1,0 +1,10 @@
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\debug\deps\log-e62460fb2ee6d833.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\macros.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\serde.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\__private_api.rs
+
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\debug\deps\liblog-e62460fb2ee6d833.rlib: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\macros.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\serde.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\__private_api.rs
+
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\debug\deps\liblog-e62460fb2ee6d833.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\macros.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\serde.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\__private_api.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\macros.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\serde.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\log-0.4.33\src\__private_api.rs:

@@ -1,0 +1,5 @@
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\debug\build\serde_core-f9dd1cecf8b4e00e\build_script_build-f9dd1cecf8b4e00e.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde_core-1.0.228\build.rs
+
+F:\project\rust\smartimu-blewake\apps\pose-esp32c6\target\debug\build\serde_core-f9dd1cecf8b4e00e\build_script_build-f9dd1cecf8b4e00e.exe: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde_core-1.0.228\build.rs
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\serde_core-1.0.228\build.rs:

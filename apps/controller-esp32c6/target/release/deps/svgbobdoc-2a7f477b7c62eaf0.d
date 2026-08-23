@@ -1,0 +1,8 @@
+F:\project\rust\smartimu-blewake\apps\controller-esp32c6\target\release\deps\svgbobdoc-2a7f477b7c62eaf0.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\textproc.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\../README.md D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\minimal_template.svg
+
+F:\project\rust\smartimu-blewake\apps\controller-esp32c6\target\release\deps\svgbobdoc-2a7f477b7c62eaf0.dll: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\textproc.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\../README.md D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\minimal_template.svg
+
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\lib.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\textproc.rs:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\../README.md:
+D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\svgbobdoc-0.3.0\src\minimal_template.svg:

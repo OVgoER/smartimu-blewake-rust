@@ -1,9 +1,0 @@
-C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\deps\smartimu_core-80c8342a961c2cec.d: C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\lib.rs C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\action_queue.rs C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\error.rs C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\event.rs C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\state.rs
-
-C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\deps\libsmartimu_core-80c8342a961c2cec.rmeta: C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\lib.rs C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\action_queue.rs C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\error.rs C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\event.rs C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\state.rs
-
-C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\lib.rs:
-C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\action_queue.rs:
-C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\error.rs:
-C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\event.rs:
-C:\Users\CodexSandboxOffline\.codex\.sandbox\cwd\9ebbaab4da65334b\crates\smartimu-core\src\state.rs:

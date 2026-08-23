@@ -8,5 +8,7 @@ rust-version.workspace = true
 path = "src/lib.rs"
 
 [dependencies]
-smartimu-core = { path = "../smartimu-core" }
-smartimu-protocol = { path = "../smartimu-protocol" }
+heapless.workspace = true
+serde.workspace = true
+smartimu-core.workspace = true
+smartimu-protocol.workspace = true

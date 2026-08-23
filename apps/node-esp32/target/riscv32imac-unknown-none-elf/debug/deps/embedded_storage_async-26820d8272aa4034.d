@@ -1,6 +1,0 @@
-F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\deps\embedded_storage_async-26820d8272aa4034.d: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-async-0.4.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-async-0.4.1\src\nor_flash.rs
-
-F:\project\rust\smartimu-blewake\apps\node-esp32\target\riscv32imac-unknown-none-elf\debug\deps\libembedded_storage_async-26820d8272aa4034.rmeta: D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-async-0.4.1\src\lib.rs D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-async-0.4.1\src\nor_flash.rs
-
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-async-0.4.1\src\lib.rs:
-D:\Applications\Scoop\persist\rustup\.cargo\registry\src\rsproxy.cn-e3de039b2554c837\embedded-storage-async-0.4.1\src\nor_flash.rs:
